@@ -37,6 +37,7 @@
                 <button type="button" data-panel-target="residents"><span>♧</span>Cư dân</button>
                 <button type="button" data-panel-target="employees"><span>♙</span>Nhân viên</button>
                 <button type="button" data-panel-target="contracts"><span>▤</span>Hợp đồng</button>
+                <button type="button" data-panel-target="billing"><span>▧</span>Hóa đơn</button>
                 <button type="button" data-panel-target="occupancy"><span>◷</span>Lịch sử cư trú</button>
                 <button type="button" data-panel-target="services"><span>◇</span>Dịch vụ & giá</button>
             </nav>
@@ -333,7 +334,7 @@
                                                 <td>@contract.HopDongThanhVien.Count(x => x.TrangThai) người</td>
                                                 <td>
                                                     <span class="rc-status-pill @(contract.TrangThai == "DangHieuLuc" ? "is-active" : contract.TrangThai == "ChoDuyet" ? "is-pending" : "is-inactive")">@contract.TrangThai</span>
-                                                    <button class="rc-text-button rc-contract-detail" type="button" data-toggle="modal" data-target="#contractDetailsModal" data-code="@contract.MaHopDong" data-resident="@contract.CuDan.HoTen" data-room="@contract.Phong.MaPhong" data-location="@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro" data-start="@contract.NgayBatDau.ToString("dd/MM/yyyy")" data-end="@contract.NgayKetThuc.ToString("dd/MM/yyyy")" data-rent="@contract.GiaThue.ToString("N0") ₫" data-deposit="@contract.TienCoc.ToString("N0") ₫" data-payment="@contract.NgayThanhToan" data-members="@(string.Join(", ", contract.HopDongThanhVien.Where(x => x.TrangThai).Select(x => x.CuDan.HoTen)))" data-terms="@(contract.DieuKhoan ?? "Chưa có điều khoản bổ sung")">Chi tiết</button>
+                                                    <button class="rc-text-button rc-contract-detail" type="button" data-toggle="modal" data-target="#contractDetailsModal" data-code="@contract.MaHopDong" data-resident="@contract.CuDan.HoTen" data-room="@contract.Phong.MaPhong" data-location="@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro" data-start="@contract.NgayBatDau.ToString("dd/MM/yyyy")" data-end="@contract.NgayKetThuc.ToString("dd/MM/yyyy")" data-rent="@contract.GiaThue.ToString("N0") ₫" data-deposit="@contract.TienCoc.ToString("N0") ₫" data-electric-start="@contract.ChiSoDienDauKy.ToString("0.###")" data-water-start="@contract.ChiSoNuocDauKy.ToString("0.###")" data-vehicles="@contract.SoXeBanDau" data-payment="@contract.NgayThanhToan" data-members="@(string.Join(", ", contract.HopDongThanhVien.Where(x => x.TrangThai).Select(x => x.CuDan.HoTen)))" data-terms="@(contract.DieuKhoan ?? "Chưa có điều khoản bổ sung")">Chi tiết</button>
                                                     @if (contract.TrangThai == "ChoDuyet")
                                                     {
                                                         using (Html.BeginRouteForm("OwnerUpdateContract", new { }, FormMethod.Post, new { @class = "rc-contract-actions" }))
@@ -366,6 +367,61 @@
                             </div>
                         }
                     </section>
+                </section>
+
+                <section class="rc-workspace-panel" id="panel-billing">
+                    <div class="rc-page-heading"><div><span class="rc-eyebrow">THU TIỀN</span><h1>Lập hóa đơn tháng</h1><p>Chốt chỉ số, cập nhật số lượng dịch vụ theo thực tế và gửi thông báo cho cư dân.</p></div></div>
+                    @if (Model.HopDongTinhTien.Count == 0)
+                    {
+                        <section class="rc-surface"><div class="rc-empty-state"><strong>Chưa có hợp đồng đang hiệu lực</strong><span>Hợp đồng cần được duyệt trước khi lập hóa đơn.</span></div></section>
+                    }
+                    else
+                    {
+                        foreach (var billingContract in Model.HopDongTinhTien)
+                        {
+                            var contract = billingContract.HopDong;
+                            <section class="rc-surface rc-billing-card">
+                                <div class="rc-section-heading"><div><span class="rc-eyebrow">PHÒNG @contract.Phong.MaPhong</span><h2>@contract.CuDan.HoTen</h2><p>@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Hợp đồng @contract.MaHopDong</p></div></div>
+                                @using (Html.BeginRouteForm("OwnerGenerateMonthlyInvoice", new { }, FormMethod.Post, new { @class = "rc-modal-form rc-billing-form" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="HopDongId" value="@contract.Id" />
+                                    <div class="rc-modal-form-row">
+                                        <div><label>Tháng</label><input name="Thang" class="form-control" type="number" min="1" max="12" value="@DateTime.Today.Month" required /></div>
+                                        <div><label>Năm</label><input name="Nam" class="form-control" type="number" min="2020" max="@DateTime.Today.Year" value="@DateTime.Today.Year" required /></div>
+                                    </div>
+                                    <div class="rc-modal-form-row">
+                                        <div><label>Chỉ số điện cuối kỳ</label><input name="ChiSoDienCuoi" class="form-control" type="number" min="@billingContract.ChiSoDienHienTai" step="0.001" value="@billingContract.ChiSoDienHienTai" required /></div>
+                                        <div><label>Chỉ số nước cuối kỳ</label><input name="ChiSoNuocCuoi" class="form-control" type="number" min="@billingContract.ChiSoNuocHienTai" step="0.001" value="@billingContract.ChiSoNuocHienTai" required /></div>
+                                    </div>
+                                    <label>Số xe trong kỳ</label><input name="SoXe" class="form-control" type="number" min="0" max="100" value="@contract.SoXeBanDau" required />
+                                    if (billingContract.DichVu.Any(x =>
+                                        x.LoaiTinhPhi == "TheoSoLuong" ||
+                                        x.LoaiTinhPhi == "TuNhap" ||
+                                        (x.LoaiTinhPhi == "TheoChiSo" &&
+                                         x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
+                                    {
+                                        <h3 class="rc-billing-service-title">Số lượng dịch vụ tùy chỉnh</h3>
+                                        var customIndex = 0;
+                                        foreach (var service in billingContract.DichVu.Where(x =>
+                                            x.LoaiTinhPhi == "TheoSoLuong" ||
+                                            x.LoaiTinhPhi == "TuNhap" ||
+                                            (x.LoaiTinhPhi == "TheoChiSo" &&
+                                             x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
+                                        {
+                                            <div class="rc-modal-form-row rc-billing-service-row">
+                                                <div><label>@service.TenDichVu · @service.DonGia.ToString("N0") ₫/@service.DonViTinh</label><input name="SoLuongDichVu[@customIndex].SoLuong" class="form-control" type="number" min="0" step="0.001" value="1" required /></div>
+                                                <input type="hidden" name="SoLuongDichVu[@customIndex].DichVuId" value="@service.DichVuId" />
+                                            </div>
+                                            customIndex++;
+                                        }
+                                    }
+                                    <p class="rc-form-hint">Tiền điện/nước tính theo chênh lệch chỉ số, phí theo xe/người tính theo số lượng thực tế và giá lưu tại thời điểm lập hóa đơn. Mỗi phòng chỉ lập một hóa đơn cho mỗi tháng.</p>
+                                    <div class="rc-modal-actions"><button class="btn rc-btn-primary" type="submit" onclick="return confirm('Lập hóa đơn tháng này và gửi thông báo cho cư dân?');">Lập hóa đơn & thông báo</button></div>
+                                }
+                            </section>
+                        }
+                    }
                 </section>
 
                 <section class="rc-workspace-panel" id="panel-occupancy">
@@ -533,6 +589,8 @@
                     <div class="rc-modal-form-row"><div><label for="NgayBatDau">Ngày bắt đầu</label><input id="NgayBatDau" name="NgayBatDau" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required /></div><div><label for="NgayKetThuc">Ngày kết thúc</label><input id="NgayKetThuc" name="NgayKetThuc" class="form-control" type="date" value="@DateTime.Today.AddYears(1).ToString("yyyy-MM-dd")" required /></div></div>
                     <div class="rc-modal-form-row"><div><label for="GiaThueCuDan">Giá thuê (₫/tháng)</label><input id="GiaThueCuDan" name="GiaThue" class="form-control" type="number" min="0" step="1000" required /></div><div><label for="TienCoc">Tiền cọc (₫)</label><input id="TienCoc" name="TienCoc" class="form-control" type="number" min="0" step="1000" required /></div></div>
                     <label for="NgayThanhToan">Ngày thanh toán hàng tháng</label><input id="NgayThanhToan" name="NgayThanhToan" class="form-control" type="number" min="1" max="31" value="5" required />
+                    <div class="rc-modal-form-row"><div><label for="ChiSoDienDauKy">Chỉ số điện đầu kỳ</label><input id="ChiSoDienDauKy" name="ChiSoDienDauKy" class="form-control" type="number" min="0" step="0.001" value="0" required /></div><div><label for="ChiSoNuocDauKy">Chỉ số nước đầu kỳ</label><input id="ChiSoNuocDauKy" name="ChiSoNuocDauKy" class="form-control" type="number" min="0" step="0.001" value="0" required /></div></div>
+                    <label for="SoXe">Số xe ban đầu</label><input id="SoXe" name="SoXe" class="form-control" type="number" min="0" max="100" value="0" required />
                     <div class="rc-modal-actions"><button type="button" class="btn rc-btn-secondary" data-dismiss="modal">Hủy</button><button class="btn rc-btn-primary" type="submit">Tạo hợp đồng chờ duyệt</button></div>
                 }
             </div>
@@ -648,7 +706,7 @@
     <div class="modal fade rc-modal" id="contractDetailsModal" tabindex="-1" role="dialog" aria-labelledby="contractDetailsTitle">
         <div class="modal-dialog" role="document"><div class="modal-content">
             <div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button><span class="rc-eyebrow">HỒ SƠ THUÊ PHÒNG</span><h2 id="contractDetailsTitle" class="modal-title">Chi tiết hợp đồng</h2></div>
-            <div class="modal-body"><dl class="rc-detail-list"><dt>Mã hợp đồng</dt><dd id="detailContractCode"></dd><dt>Người đại diện</dt><dd id="detailContractResident"></dd><dt>Phòng / khu trọ</dt><dd id="detailContractRoom"></dd><dt>Thời hạn</dt><dd id="detailContractTerm"></dd><dt>Giá thuê</dt><dd id="detailContractRent"></dd><dt>Tiền cọc</dt><dd id="detailContractDeposit"></dd><dt>Ngày thanh toán</dt><dd id="detailContractPayment"></dd><dt>Thành viên đang hoạt động</dt><dd id="detailContractMembers"></dd><dt>Điều khoản bổ sung</dt><dd id="detailContractTerms"></dd></dl></div>
+            <div class="modal-body"><dl class="rc-detail-list"><dt>Mã hợp đồng</dt><dd id="detailContractCode"></dd><dt>Người đại diện</dt><dd id="detailContractResident"></dd><dt>Phòng / khu trọ</dt><dd id="detailContractRoom"></dd><dt>Thời hạn</dt><dd id="detailContractTerm"></dd><dt>Giá thuê</dt><dd id="detailContractRent"></dd><dt>Tiền cọc</dt><dd id="detailContractDeposit"></dd><dt>Chỉ số điện đầu kỳ</dt><dd id="detailContractElectricStart"></dd><dt>Chỉ số nước đầu kỳ</dt><dd id="detailContractWaterStart"></dd><dt>Số xe ban đầu</dt><dd id="detailContractVehicles"></dd><dt>Ngày thanh toán</dt><dd id="detailContractPayment"></dd><dt>Thành viên đang hoạt động</dt><dd id="detailContractMembers"></dd><dt>Điều khoản bổ sung</dt><dd id="detailContractTerms"></dd></dl></div>
         </div></div>
     </div>
 
@@ -737,6 +795,9 @@
                 $("#detailContractTerm").text(button.data("start") + " – " + button.data("end"));
                 $("#detailContractRent").text(button.data("rent"));
                 $("#detailContractDeposit").text(button.data("deposit"));
+                $("#detailContractElectricStart").text(button.data("electric-start") + " kWh");
+                $("#detailContractWaterStart").text(button.data("water-start") + " m³");
+                $("#detailContractVehicles").text(button.data("vehicles"));
                 $("#detailContractPayment").text("Ngày " + button.data("payment") + " hàng tháng");
                 $("#detailContractMembers").text(button.data("members") || "Chưa có thành viên");
                 $("#detailContractTerms").text(button.data("terms"));

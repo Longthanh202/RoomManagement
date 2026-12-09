@@ -139,6 +139,15 @@ namespace Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public ActionResult GenerateMonthlyInvoice(GenerateInvoiceViewModel model)
+        {
+            return Create(() => _ownerService.GenerateMonthlyInvoice(User.Identity.Name, model),
+                "Vui lòng kiểm tra lại thông tin lập hóa đơn.",
+                "Đã lập hóa đơn và gửi thông báo cho cư dân.");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult MarkNotificationRead(long id)
         {
             if (!_ownerService.MarkNotificationRead(User.Identity.Name, id))

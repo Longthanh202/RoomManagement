@@ -11,7 +11,7 @@ namespace Web.Models.ViewModel
         {
             HopDong = new List<HopDong>();
             LichSuCuTru = new List<LichSuCuTru>();
-            HoaDon = new List<HoaDon>();
+            HoaDon = new List<ResidentInvoiceViewModel>();
             DichVuGia = new List<ResidentServicePriceViewModel>();
             YeuCauSuaChua = new List<YeuCauSuaChua>();
             DangKyKhach = new List<DangKyKhach>();
@@ -28,11 +28,20 @@ namespace Web.Models.ViewModel
         public bool CoHopDongHienTai { get; set; }
         public IList<HopDong> HopDong { get; set; }
         public IList<LichSuCuTru> LichSuCuTru { get; set; }
-        public IList<HoaDon> HoaDon { get; set; }
+        public IList<ResidentInvoiceViewModel> HoaDon { get; set; }
+        public string PaymentQrBankCode { get; set; }
+        public string PaymentQrAccountNumber { get; set; }
+        public string PaymentQrAccountName { get; set; }
         public IList<ResidentServicePriceViewModel> DichVuGia { get; set; }
         public IList<YeuCauSuaChua> YeuCauSuaChua { get; set; }
         public IList<DangKyKhach> DangKyKhach { get; set; }
         public IList<NguoiNhanThongBao> ThongBao { get; set; }
+    }
+
+    public class ResidentInvoiceViewModel
+    {
+        public HoaDon HoaDon { get; set; }
+        public string PaymentQrUrl { get; set; }
     }
 
     public class ResidentServicePriceViewModel

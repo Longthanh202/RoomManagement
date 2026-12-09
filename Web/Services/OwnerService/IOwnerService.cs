@@ -21,5 +21,6 @@ namespace Web.Services.OwnerService
         string CreateService(string username, CreateServiceViewModel model);
         string SetServicePrice(string username, SetServicePriceViewModel model);
         bool MarkNotificationRead(string username, long notificationRecipientId);
+        string GenerateMonthlyInvoice(string username, GenerateInvoiceViewModel model);
     }
 }

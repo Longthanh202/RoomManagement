@@ -1,4 +1,5 @@
 using System;
+using System.Configuration;
 using System.Data.Entity;
 using System.Linq;
 using Web.Models;
@@ -139,10 +140,24 @@ namespace Web.Repositories.ResidentRepository
             }
             var currentRoom = currentContracts.FirstOrDefault();
 
+            var invoices = _db.HoaDon
+                .Include("ChiTietHoaDon.DichVu")
+                .Include("Phong")
+                .Where(x => contractIds.Contains(x.HopDongId))
+                .OrderByDescending(x => x.NgayLap)
+                .Take(50)
+                .ToList();
+            var bankCode = ConfigurationManager.AppSettings["VietQrBankCode"];
+            var accountNumber = ConfigurationManager.AppSettings["VietQrAccountNumber"];
+            var accountName = ConfigurationManager.AppSettings["VietQrAccountName"];
+
             var dashboard = new ResidentDashboardViewModel
             {
                 HoTen = resident.HoTen,
                 TenDangNhap = account.TenDangNhap,
+                PaymentQrBankCode = bankCode,
+                PaymentQrAccountNumber = accountNumber,
+                PaymentQrAccountName = accountName,
                 YeuCauDoiMatKhau = account.YeuCauDoiMatKhau,
                 CoHopDongHienTai = currentContracts.Count > 0,
                 HopDong = residentContracts,
@@ -152,13 +167,15 @@ namespace Web.Repositories.ResidentRepository
                     .OrderByDescending(x => x.NgayVao)
                     .Take(50)
                     .ToList(),
-                HoaDon = _db.HoaDon
-                    .Include("ChiTietHoaDon.DichVu")
-                    .Include("Phong")
-                    .Where(x => contractIds.Contains(x.HopDongId))
-                    .OrderByDescending(x => x.NgayLap)
-                    .Take(50)
-                    .ToList(),
+                HoaDon = invoices.Select(x => new ResidentInvoiceViewModel
+                {
+                    HoaDon = x,
+                    PaymentQrUrl = BuildPaymentQrUrl(
+                        x,
+                        bankCode,
+                        accountNumber,
+                        accountName)
+                }).ToList(),
                 DichVuGia = serviceRates
                     .OrderBy(x => x.TenKhuTro)
                     .ThenBy(x => x.MaPhong)
@@ -302,6 +319,29 @@ namespace Web.Repositories.ResidentRepository
                 .OrderByDescending(x => x.ThongBao.NgayTao)
                 .Take(20)
                 .ToList();
+        }
+
+        private static string BuildPaymentQrUrl(
+            HoaDon invoice,
+            string bankCode,
+            string accountNumber,
+            string accountName)
+        {
+            if (invoice.ConNo.GetValueOrDefault() <= 0 ||
+                string.IsNullOrWhiteSpace(bankCode) ||
+                string.IsNullOrWhiteSpace(accountNumber) ||
+                string.IsNullOrWhiteSpace(accountName))
+            {
+                return null;
+            }
+
+            return "https://img.vietqr.io/image/" +
+                Uri.EscapeDataString(bankCode.Trim()) + "-" +
+                Uri.EscapeDataString(accountNumber.Trim()) +
+                "-compact2.png?amount=" +
+                decimal.ToInt64(decimal.Round(invoice.ConNo.Value, 0)) +
+                "&addInfo=" + Uri.EscapeDataString(invoice.MaHoaDon) +
+                "&accountName=" + Uri.EscapeDataString(accountName.Trim());
         }
 
         private static string Clean(string value)

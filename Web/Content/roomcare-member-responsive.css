@@ -399,6 +399,45 @@ body.rc-modal-open {
     font-size: 13px;
 }
 
+.rc-invoice-qr {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #e8efec;
+    border-radius: 12px;
+    background: #f8fbf9;
+}
+
+.rc-invoice-qr img {
+    width: 148px;
+    height: 148px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.rc-invoice-qr strong,
+.rc-invoice-qr span,
+.rc-invoice-qr small {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.rc-invoice-qr span,
+.rc-invoice-qr small {
+    color: var(--rc-muted);
+    font-size: 12px;
+}
+
+@media (max-width: 540px) {
+    .rc-invoice-qr {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
     .rc-member-amount-row strong {
         color: var(--rc-ink);
         font-size: 14px;

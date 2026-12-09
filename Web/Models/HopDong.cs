@@ -36,6 +36,9 @@ namespace Web.Models
         public decimal TienCoc { get; set; }
         public int NgayThanhToan { get; set; }
         public int SoThangThanhToan { get; set; }
+        public decimal ChiSoDienDauKy { get; set; }
+        public decimal ChiSoNuocDauKy { get; set; }
+        public int SoXeBanDau { get; set; }
         public string DieuKhoan { get; set; }
         public string TrangThai { get; set; }
         public System.DateTime NgayTao { get; set; }

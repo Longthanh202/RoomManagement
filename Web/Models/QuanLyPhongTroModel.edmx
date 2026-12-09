@@ -261,6 +261,9 @@
           <Property Name="TienCoc" Type="decimal" Precision="18" Scale="2" Nullable="false" />
           <Property Name="NgayThanhToan" Type="int" Nullable="false" />
           <Property Name="SoThangThanhToan" Type="int" Nullable="false" />
+          <Property Name="ChiSoDienDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="ChiSoNuocDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="SoXeBanDau" Type="int" Nullable="false" />
           <Property Name="DieuKhoan" Type="nvarchar(max)" />
           <Property Name="TrangThai" Type="varchar" MaxLength="30" Nullable="false" />
           <Property Name="NgayTao" Type="datetime2" Precision="7" Nullable="false" />
@@ -2193,6 +2196,9 @@
           <Property Name="TienCoc" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
           <Property Name="NgayThanhToan" Type="Int32" Nullable="false" />
           <Property Name="SoThangThanhToan" Type="Int32" Nullable="false" />
+          <Property Name="ChiSoDienDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="ChiSoNuocDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="SoXeBanDau" Type="Int32" Nullable="false" />
           <Property Name="DieuKhoan" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="TrangThai" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="NgayTao" Type="DateTime" Nullable="false" Precision="7" />
@@ -4190,6 +4196,9 @@
                 <ScalarProperty Name="TienCoc" ColumnName="TienCoc" />
                 <ScalarProperty Name="NgayThanhToan" ColumnName="NgayThanhToan" />
                 <ScalarProperty Name="SoThangThanhToan" ColumnName="SoThangThanhToan" />
+                <ScalarProperty Name="ChiSoDienDauKy" ColumnName="ChiSoDienDauKy" />
+                <ScalarProperty Name="ChiSoNuocDauKy" ColumnName="ChiSoNuocDauKy" />
+                <ScalarProperty Name="SoXeBanDau" ColumnName="SoXeBanDau" />
                 <ScalarProperty Name="DieuKhoan" ColumnName="DieuKhoan" />
                 <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
                 <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
