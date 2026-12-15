@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-    <Schema Namespace="QuanLyPhongTroModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+      <Schema Namespace="RoomRentalManagementModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="BanGiaoThietBi">
           <Key>
             <PropertyRef Name="Id" />
@@ -261,13 +261,13 @@
           <Property Name="TienCoc" Type="decimal" Precision="18" Scale="2" Nullable="false" />
           <Property Name="NgayThanhToan" Type="int" Nullable="false" />
           <Property Name="SoThangThanhToan" Type="int" Nullable="false" />
-          <Property Name="ChiSoDienDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
-          <Property Name="ChiSoNuocDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
-          <Property Name="SoXeBanDau" Type="int" Nullable="false" />
           <Property Name="DieuKhoan" Type="nvarchar(max)" />
           <Property Name="TrangThai" Type="varchar" MaxLength="30" Nullable="false" />
           <Property Name="NgayTao" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="NguoiTao" Type="bigint" />
+          <Property Name="ChiSoDienDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="ChiSoNuocDauKy" Type="decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="SoXeBanDau" Type="int" Nullable="false" />
         </EntityType>
         <EntityType Name="HopDongThanhVien">
           <Key>
@@ -485,6 +485,22 @@
           <Property Name="LanDangNhapCuoi" Type="datetime2" Precision="7" />
           <Property Name="NgayTao" Type="datetime2" Precision="7" Nullable="false" />
           <Property Name="YeuCauDoiMatKhau" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="TaiKhoanNganHang">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="bigint" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="TaiKhoanId" Type="bigint" Nullable="false" />
+          <Property Name="TenNganHang" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="MaNganHang" Type="varchar" MaxLength="50" />
+          <Property Name="SoTaiKhoan" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="TenChuTaiKhoan" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="ChiNhanh" Type="nvarchar" MaxLength="150" />
+          <Property Name="LaMacDinh" Type="bit" Nullable="false" />
+          <Property Name="TrangThai" Type="bit" Nullable="false" />
+          <Property Name="NgayTao" Type="datetime" Nullable="false" />
+          <Property Name="NgayCapNhat" Type="datetime" />
         </EntityType>
         <EntityType Name="TaiKhoanVaiTro">
           <Key>
@@ -1313,6 +1329,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_TaiKhoanNganHang_TaiKhoan">
+          <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
+          <End Role="TaiKhoanNganHang" Type="Self.TaiKhoanNganHang" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TaiKhoan">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TaiKhoanNganHang">
+              <PropertyRef Name="TaiKhoanId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_Tang_DayTro">
           <End Role="DayTro" Type="Self.DayTro" Multiplicity="1" />
           <End Role="Tang" Type="Self.Tang" Multiplicity="*" />
@@ -1529,7 +1557,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="QuanLyPhongTroModelStoreContainer">
+        <EntityContainer Name="RoomRentalManagementModelStoreContainer">
           <EntitySet Name="BanGiaoThietBi" EntityType="Self.BanGiaoThietBi" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="BangGiaDichVu" EntityType="Self.BangGiaDichVu" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CuDan" EntityType="Self.CuDan" Schema="dbo" store:Type="Tables" />
@@ -1567,6 +1595,7 @@
           <EntitySet Name="PhuLucHopDong" EntityType="Self.PhuLucHopDong" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Quyen" EntityType="Self.Quyen" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TaiKhoan" EntityType="Self.TaiKhoan" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="TaiKhoanNganHang" EntityType="Self.TaiKhoanNganHang" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TaiKhoanVaiTro" EntityType="Self.TaiKhoanVaiTro" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="TaiLieuHopDong" EntityType="Self.TaiLieuHopDong" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="Tang" EntityType="Self.Tang" Schema="dbo" store:Type="Tables" />
@@ -1810,6 +1839,10 @@
             <End Role="Tang" EntitySet="Tang" />
             <End Role="Phong" EntitySet="Phong" />
           </AssociationSet>
+          <AssociationSet Name="FK_TaiKhoanNganHang_TaiKhoan" Association="Self.FK_TaiKhoanNganHang_TaiKhoan">
+            <End Role="TaiKhoan" EntitySet="TaiKhoan" />
+            <End Role="TaiKhoanNganHang" EntitySet="TaiKhoanNganHang" />
+          </AssociationSet>
           <AssociationSet Name="FK_Tang_DayTro" Association="Self.FK_Tang_DayTro">
             <End Role="DayTro" EntitySet="DayTro" />
             <End Role="Tang" EntitySet="Tang" />
@@ -1883,10 +1916,11 @@
             <End Role="YeuCauSuaChua" EntitySet="YeuCauSuaChua" />
           </AssociationSet>
         </EntityContainer>
-      </Schema></edmx:StorageModels>
+      </Schema>
+    </edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
-      <Schema Namespace="QuanLyPhongTroModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+      <Schema Namespace="RoomRentalManagementModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
         <EntityType Name="BanGiaoThietBi">
           <Key>
             <PropertyRef Name="Id" />
@@ -2196,13 +2230,13 @@
           <Property Name="TienCoc" Type="Decimal" Precision="18" Scale="2" Nullable="false" />
           <Property Name="NgayThanhToan" Type="Int32" Nullable="false" />
           <Property Name="SoThangThanhToan" Type="Int32" Nullable="false" />
-          <Property Name="ChiSoDienDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
-          <Property Name="ChiSoNuocDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
-          <Property Name="SoXeBanDau" Type="Int32" Nullable="false" />
           <Property Name="DieuKhoan" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
           <Property Name="TrangThai" Type="String" MaxLength="30" FixedLength="false" Unicode="false" Nullable="false" />
           <Property Name="NgayTao" Type="DateTime" Nullable="false" Precision="7" />
           <Property Name="NguoiTao" Type="Int64" />
+          <Property Name="ChiSoDienDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="ChiSoNuocDauKy" Type="Decimal" Precision="18" Scale="3" Nullable="false" />
+          <Property Name="SoXeBanDau" Type="Int32" Nullable="false" />
           <NavigationProperty Name="BanGiaoThietBi" Relationship="Self.FK_BGTTB_HopDong" FromRole="HopDong" ToRole="BanGiaoThietBi" />
           <NavigationProperty Name="CuDan" Relationship="Self.FK_HopDong_CuDan" FromRole="HopDong" ToRole="CuDan" />
           <NavigationProperty Name="ChuKyHopDong" Relationship="Self.FK_CKHD_HopDong" FromRole="HopDong" ToRole="ChuKyHopDong" />
@@ -2479,6 +2513,7 @@
           <Property Name="TrangThai" Type="Boolean" Nullable="false" />
           <Property Name="LanDangNhapCuoi" Type="DateTime" Precision="7" />
           <Property Name="NgayTao" Type="DateTime" Nullable="false" Precision="7" />
+          <Property Name="YeuCauDoiMatKhau" Type="Boolean" Nullable="false" />
           <NavigationProperty Name="CuDan" Relationship="Self.FK_CuDan_TaiKhoan" FromRole="TaiKhoan" ToRole="CuDan" />
           <NavigationProperty Name="DieuChinhHoaDon" Relationship="Self.FK_DCHD_TaiKhoan" FromRole="TaiKhoan" ToRole="DieuChinhHoaDon" />
           <NavigationProperty Name="GiaoDichThuChi" Relationship="Self.FK_GDTC_TaiKhoan" FromRole="TaiKhoan" ToRole="GiaoDichThuChi" />
@@ -2486,10 +2521,27 @@
           <NavigationProperty Name="NguoiNhanThongBao" Relationship="Self.FK_NNTB_TaiKhoan" FromRole="TaiKhoan" ToRole="NguoiNhanThongBao" />
           <NavigationProperty Name="NhanVien" Relationship="Self.FK_NhanVien_TaiKhoan" FromRole="TaiKhoan" ToRole="NhanVien" />
           <NavigationProperty Name="NhatKyHeThong" Relationship="Self.FK_NKHT_TaiKhoan" FromRole="TaiKhoan" ToRole="NhatKyHeThong" />
+          <NavigationProperty Name="TaiKhoanNganHang" Relationship="Self.FK_TaiKhoanNganHang_TaiKhoan" FromRole="TaiKhoan" ToRole="TaiKhoanNganHang" />
           <NavigationProperty Name="TaiKhoanVaiTro" Relationship="Self.FK_TKVT_TaiKhoan" FromRole="TaiKhoan" ToRole="TaiKhoanVaiTro" />
           <NavigationProperty Name="ThanhToan" Relationship="Self.FK_ThanhToan_TaiKhoan" FromRole="TaiKhoan" ToRole="ThanhToan" />
           <NavigationProperty Name="ThongBao" Relationship="Self.FK_ThongBao_TaiKhoan" FromRole="TaiKhoan" ToRole="ThongBao" />
-          <Property Name="YeuCauDoiMatKhau" Type="Boolean" Nullable="false" />
+        </EntityType>
+        <EntityType Name="TaiKhoanNganHang">
+          <Key>
+            <PropertyRef Name="Id" />
+          </Key>
+          <Property Name="Id" Type="Int64" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="TaiKhoanId" Type="Int64" Nullable="false" />
+          <Property Name="TenNganHang" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="MaNganHang" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="SoTaiKhoan" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="TenChuTaiKhoan" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ChiNhanh" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="LaMacDinh" Type="Boolean" Nullable="false" />
+          <Property Name="TrangThai" Type="Boolean" Nullable="false" />
+          <Property Name="NgayTao" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="NgayCapNhat" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="TaiKhoan" Relationship="Self.FK_TaiKhoanNganHang_TaiKhoan" FromRole="TaiKhoanNganHang" ToRole="TaiKhoan" />
         </EntityType>
         <EntityType Name="TaiKhoanVaiTro">
           <Key>
@@ -3479,6 +3531,18 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
+        <Association Name="FK_TaiKhoanNganHang_TaiKhoan">
+          <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
+          <End Role="TaiKhoanNganHang" Type="Self.TaiKhoanNganHang" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="TaiKhoan">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="TaiKhoanNganHang">
+              <PropertyRef Name="TaiKhoanId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_TKVT_TaiKhoan">
           <End Role="TaiKhoan" Type="Self.TaiKhoan" Multiplicity="1" />
           <End Role="TaiKhoanVaiTro" Type="Self.TaiKhoanVaiTro" Multiplicity="*" />
@@ -3563,7 +3627,7 @@
             </Dependent>
           </ReferentialConstraint>
         </Association>
-        <EntityContainer Name="QuanLyPhongTroEntities1" annotation:LazyLoadingEnabled="true">
+        <EntityContainer Name="QuanLyPhongTroEntities" annotation:LazyLoadingEnabled="true">
           <EntitySet Name="BanGiaoThietBi" EntityType="Self.BanGiaoThietBi" />
           <EntitySet Name="BangGiaDichVu" EntityType="Self.BangGiaDichVu" />
           <EntitySet Name="CuDan" EntityType="Self.CuDan" />
@@ -3601,6 +3665,7 @@
           <EntitySet Name="PhuLucHopDong" EntityType="Self.PhuLucHopDong" />
           <EntitySet Name="Quyen" EntityType="Self.Quyen" />
           <EntitySet Name="TaiKhoan" EntityType="Self.TaiKhoan" />
+          <EntitySet Name="TaiKhoanNganHang" EntityType="Self.TaiKhoanNganHang" />
           <EntitySet Name="TaiKhoanVaiTro" EntityType="Self.TaiKhoanVaiTro" />
           <EntitySet Name="TaiLieuHopDong" EntityType="Self.TaiLieuHopDong" />
           <EntitySet Name="Tang" EntityType="Self.Tang" />
@@ -3888,6 +3953,10 @@
             <End Role="Quyen" EntitySet="Quyen" />
             <End Role="VaiTroQuyen" EntitySet="VaiTroQuyen" />
           </AssociationSet>
+          <AssociationSet Name="FK_TaiKhoanNganHang_TaiKhoan" Association="Self.FK_TaiKhoanNganHang_TaiKhoan">
+            <End Role="TaiKhoan" EntitySet="TaiKhoan" />
+            <End Role="TaiKhoanNganHang" EntitySet="TaiKhoanNganHang" />
+          </AssociationSet>
           <AssociationSet Name="FK_TKVT_TaiKhoan" Association="Self.FK_TKVT_TaiKhoan">
             <End Role="TaiKhoan" EntitySet="TaiKhoan" />
             <End Role="TaiKhoanVaiTro" EntitySet="TaiKhoanVaiTro" />
@@ -3922,9 +3991,9 @@
     <!-- C-S mapping content -->
     <edmx:Mappings>
       <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
-        <EntityContainerMapping StorageEntityContainer="QuanLyPhongTroModelStoreContainer" CdmEntityContainer="QuanLyPhongTroEntities1">
+        <EntityContainerMapping StorageEntityContainer="RoomRentalManagementModelStoreContainer" CdmEntityContainer="QuanLyPhongTroEntities">
           <EntitySetMapping Name="BanGiaoThietBi">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.BanGiaoThietBi">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.BanGiaoThietBi">
               <MappingFragment StoreEntitySet="BanGiaoThietBi">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="ThietBiPhongId" ColumnName="ThietBiPhongId" />
@@ -3937,7 +4006,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="BangGiaDichVu">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.BangGiaDichVu">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.BangGiaDichVu">
               <MappingFragment StoreEntitySet="BangGiaDichVu">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="DichVuId" ColumnName="DichVuId" />
@@ -3950,7 +4019,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="CuDan">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.CuDan">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.CuDan">
               <MappingFragment StoreEntitySet="CuDan">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TaiKhoanId" ColumnName="TaiKhoanId" />
@@ -3970,7 +4039,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChiPhiPhong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChiPhiPhong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChiPhiPhong">
               <MappingFragment StoreEntitySet="ChiPhiPhong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="KyTinhTienId" ColumnName="KyTinhTienId" />
@@ -3985,7 +4054,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChiPhiSuaChua">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChiPhiSuaChua">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChiPhiSuaChua">
               <MappingFragment StoreEntitySet="ChiPhiSuaChua">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="YeuCauSuaChuaId" ColumnName="YeuCauSuaChuaId" />
@@ -3998,7 +4067,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChiSoDongHo">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChiSoDongHo">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChiSoDongHo">
               <MappingFragment StoreEntitySet="ChiSoDongHo">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="DongHoId" ColumnName="DongHoId" />
@@ -4013,7 +4082,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChiTietHoaDon">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChiTietHoaDon">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChiTietHoaDon">
               <MappingFragment StoreEntitySet="ChiTietHoaDon">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HoaDonId" ColumnName="HoaDonId" />
@@ -4028,7 +4097,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChuKyHopDong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChuKyHopDong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChuKyHopDong">
               <MappingFragment StoreEntitySet="ChuKyHopDong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HopDongId" ColumnName="HopDongId" />
@@ -4041,7 +4110,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ChuTro">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ChuTro">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ChuTro">
               <MappingFragment StoreEntitySet="ChuTro">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HoTen" ColumnName="HoTen" />
@@ -4054,7 +4123,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DangKyKhach">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DangKyKhach">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DangKyKhach">
               <MappingFragment StoreEntitySet="DangKyKhach">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="PhongId" ColumnName="PhongId" />
@@ -4071,7 +4140,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DanhMucThuChi">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DanhMucThuChi">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DanhMucThuChi">
               <MappingFragment StoreEntitySet="DanhMucThuChi">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaDanhMuc" ColumnName="MaDanhMuc" />
@@ -4083,7 +4152,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DayTro">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DayTro">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DayTro">
               <MappingFragment StoreEntitySet="DayTro">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="KhuTroId" ColumnName="KhuTroId" />
@@ -4095,7 +4164,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DichVu">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DichVu">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DichVu">
               <MappingFragment StoreEntitySet="DichVu">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaDichVu" ColumnName="MaDichVu" />
@@ -4108,7 +4177,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DichVuPhong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DichVuPhong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DichVuPhong">
               <MappingFragment StoreEntitySet="DichVuPhong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="PhongId" ColumnName="PhongId" />
@@ -4121,7 +4190,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DieuChinhHoaDon">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DieuChinhHoaDon">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DieuChinhHoaDon">
               <MappingFragment StoreEntitySet="DieuChinhHoaDon">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HoaDonId" ColumnName="HoaDonId" />
@@ -4134,7 +4203,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="DongHo">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.DongHo">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.DongHo">
               <MappingFragment StoreEntitySet="DongHo">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="PhongId" ColumnName="PhongId" />
@@ -4148,7 +4217,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="GiaoDichThuChi">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.GiaoDichThuChi">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.GiaoDichThuChi">
               <MappingFragment StoreEntitySet="GiaoDichThuChi">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="KhuTroId" ColumnName="KhuTroId" />
@@ -4164,7 +4233,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="HoaDon">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.HoaDon">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.HoaDon">
               <MappingFragment StoreEntitySet="HoaDon">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaHoaDon" ColumnName="MaHoaDon" />
@@ -4184,7 +4253,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="HopDong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.HopDong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.HopDong">
               <MappingFragment StoreEntitySet="HopDong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaHopDong" ColumnName="MaHopDong" />
@@ -4196,18 +4265,18 @@
                 <ScalarProperty Name="TienCoc" ColumnName="TienCoc" />
                 <ScalarProperty Name="NgayThanhToan" ColumnName="NgayThanhToan" />
                 <ScalarProperty Name="SoThangThanhToan" ColumnName="SoThangThanhToan" />
-                <ScalarProperty Name="ChiSoDienDauKy" ColumnName="ChiSoDienDauKy" />
-                <ScalarProperty Name="ChiSoNuocDauKy" ColumnName="ChiSoNuocDauKy" />
-                <ScalarProperty Name="SoXeBanDau" ColumnName="SoXeBanDau" />
                 <ScalarProperty Name="DieuKhoan" ColumnName="DieuKhoan" />
                 <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
                 <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
                 <ScalarProperty Name="NguoiTao" ColumnName="NguoiTao" />
+                <ScalarProperty Name="ChiSoDienDauKy" ColumnName="ChiSoDienDauKy" />
+                <ScalarProperty Name="ChiSoNuocDauKy" ColumnName="ChiSoNuocDauKy" />
+                <ScalarProperty Name="SoXeBanDau" ColumnName="SoXeBanDau" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="HopDongThanhVien">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.HopDongThanhVien">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.HopDongThanhVien">
               <MappingFragment StoreEntitySet="HopDongThanhVien">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HopDongId" ColumnName="HopDongId" />
@@ -4221,7 +4290,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="KyTinhTien">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.KyTinhTien">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.KyTinhTien">
               <MappingFragment StoreEntitySet="KyTinhTien">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="KhuTroId" ColumnName="KhuTroId" />
@@ -4234,7 +4303,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="KhuTro">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.KhuTro">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.KhuTro">
               <MappingFragment StoreEntitySet="KhuTro">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="ChuTroId" ColumnName="ChuTroId" />
@@ -4248,7 +4317,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="LichSuCuTru">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.LichSuCuTru">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.LichSuCuTru">
               <MappingFragment StoreEntitySet="LichSuCuTru">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="CuDanId" ColumnName="CuDanId" />
@@ -4261,7 +4330,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="LichSuKhach">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.LichSuKhach">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.LichSuKhach">
               <MappingFragment StoreEntitySet="LichSuKhach">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="DangKyKhachId" ColumnName="DangKyKhachId" />
@@ -4273,7 +4342,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="LichSuSuaChua">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.LichSuSuaChua">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.LichSuSuaChua">
               <MappingFragment StoreEntitySet="LichSuSuaChua">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="YeuCauSuaChuaId" ColumnName="YeuCauSuaChuaId" />
@@ -4286,7 +4355,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="LoaiThietBi">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.LoaiThietBi">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.LoaiThietBi">
               <MappingFragment StoreEntitySet="LoaiThietBi">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaLoai" ColumnName="MaLoai" />
@@ -4296,7 +4365,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="LoaiXe">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.LoaiXe">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.LoaiXe">
               <MappingFragment StoreEntitySet="LoaiXe">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TenLoaiXe" ColumnName="TenLoaiXe" />
@@ -4306,7 +4375,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="NguoiNhanThongBao">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.NguoiNhanThongBao">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.NguoiNhanThongBao">
               <MappingFragment StoreEntitySet="NguoiNhanThongBao">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="ThongBaoId" ColumnName="ThongBaoId" />
@@ -4317,7 +4386,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="NhanVien">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.NhanVien">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.NhanVien">
               <MappingFragment StoreEntitySet="NhanVien">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TaiKhoanId" ColumnName="TaiKhoanId" />
@@ -4337,7 +4406,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="NhatKyHeThong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.NhatKyHeThong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.NhatKyHeThong">
               <MappingFragment StoreEntitySet="NhatKyHeThong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TaiKhoanId" ColumnName="TaiKhoanId" />
@@ -4352,7 +4421,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="PhanBoThanhToan">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.PhanBoThanhToan">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.PhanBoThanhToan">
               <MappingFragment StoreEntitySet="PhanBoThanhToan">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="ThanhToanId" ColumnName="ThanhToanId" />
@@ -4362,7 +4431,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="PhanCongNhanVien">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.PhanCongNhanVien">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.PhanCongNhanVien">
               <MappingFragment StoreEntitySet="PhanCongNhanVien">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="NhanVienId" ColumnName="NhanVienId" />
@@ -4374,7 +4443,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="PhanCongSuaChua">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.PhanCongSuaChua">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.PhanCongSuaChua">
               <MappingFragment StoreEntitySet="PhanCongSuaChua">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="YeuCauSuaChuaId" ColumnName="YeuCauSuaChuaId" />
@@ -4385,7 +4454,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Phong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.Phong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.Phong">
               <MappingFragment StoreEntitySet="Phong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TangId" ColumnName="TangId" />
@@ -4401,7 +4470,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="PhuLucHopDong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.PhuLucHopDong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.PhuLucHopDong">
               <MappingFragment StoreEntitySet="PhuLucHopDong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HopDongId" ColumnName="HopDongId" />
@@ -4415,7 +4484,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Quyen">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.Quyen">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.Quyen">
               <MappingFragment StoreEntitySet="Quyen">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaQuyen" ColumnName="MaQuyen" />
@@ -4426,9 +4495,8 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="TaiKhoan">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.TaiKhoan">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.TaiKhoan">
               <MappingFragment StoreEntitySet="TaiKhoan">
-                <ScalarProperty Name="YeuCauDoiMatKhau" ColumnName="YeuCauDoiMatKhau" />
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TenDangNhap" ColumnName="TenDangNhap" />
                 <ScalarProperty Name="MatKhauHash" ColumnName="MatKhauHash" />
@@ -4438,11 +4506,29 @@
                 <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
                 <ScalarProperty Name="LanDangNhapCuoi" ColumnName="LanDangNhapCuoi" />
                 <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
+                <ScalarProperty Name="YeuCauDoiMatKhau" ColumnName="YeuCauDoiMatKhau" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="TaiKhoanNganHang">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.TaiKhoanNganHang">
+              <MappingFragment StoreEntitySet="TaiKhoanNganHang">
+                <ScalarProperty Name="Id" ColumnName="Id" />
+                <ScalarProperty Name="TaiKhoanId" ColumnName="TaiKhoanId" />
+                <ScalarProperty Name="TenNganHang" ColumnName="TenNganHang" />
+                <ScalarProperty Name="MaNganHang" ColumnName="MaNganHang" />
+                <ScalarProperty Name="SoTaiKhoan" ColumnName="SoTaiKhoan" />
+                <ScalarProperty Name="TenChuTaiKhoan" ColumnName="TenChuTaiKhoan" />
+                <ScalarProperty Name="ChiNhanh" ColumnName="ChiNhanh" />
+                <ScalarProperty Name="LaMacDinh" ColumnName="LaMacDinh" />
+                <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
+                <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
+                <ScalarProperty Name="NgayCapNhat" ColumnName="NgayCapNhat" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="TaiKhoanVaiTro">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.TaiKhoanVaiTro">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.TaiKhoanVaiTro">
               <MappingFragment StoreEntitySet="TaiKhoanVaiTro">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TaiKhoanId" ColumnName="TaiKhoanId" />
@@ -4451,7 +4537,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="TaiLieuHopDong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.TaiLieuHopDong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.TaiLieuHopDong">
               <MappingFragment StoreEntitySet="TaiLieuHopDong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="HopDongId" ColumnName="HopDongId" />
@@ -4463,7 +4549,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Tang">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.Tang">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.Tang">
               <MappingFragment StoreEntitySet="Tang">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="DayTroId" ColumnName="DayTroId" />
@@ -4473,7 +4559,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ThanhToan">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ThanhToan">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ThanhToan">
               <MappingFragment StoreEntitySet="ThanhToan">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaGiaoDich" ColumnName="MaGiaoDich" />
@@ -4489,7 +4575,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ThietBiPhong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ThietBiPhong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ThietBiPhong">
               <MappingFragment StoreEntitySet="ThietBiPhong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="PhongId" ColumnName="PhongId" />
@@ -4505,7 +4591,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="ThongBao">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.ThongBao">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.ThongBao">
               <MappingFragment StoreEntitySet="ThongBao">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="TieuDe" ColumnName="TieuDe" />
@@ -4520,7 +4606,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="VaiTro">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.VaiTro">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.VaiTro">
               <MappingFragment StoreEntitySet="VaiTro">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaVaiTro" ColumnName="MaVaiTro" />
@@ -4531,7 +4617,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="VaiTroQuyen">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.VaiTroQuyen">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.VaiTroQuyen">
               <MappingFragment StoreEntitySet="VaiTroQuyen">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="VaiTroId" ColumnName="VaiTroId" />
@@ -4540,7 +4626,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="Xe">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.Xe">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.Xe">
               <MappingFragment StoreEntitySet="Xe">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="CuDanId" ColumnName="CuDanId" />
@@ -4554,7 +4640,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="XePhong">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.XePhong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.XePhong">
               <MappingFragment StoreEntitySet="XePhong">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="XeId" ColumnName="XeId" />
@@ -4567,7 +4653,7 @@
             </EntityTypeMapping>
           </EntitySetMapping>
           <EntitySetMapping Name="YeuCauSuaChua">
-            <EntityTypeMapping TypeName="QuanLyPhongTroModel.YeuCauSuaChua">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.YeuCauSuaChua">
               <MappingFragment StoreEntitySet="YeuCauSuaChua">
                 <ScalarProperty Name="Id" ColumnName="Id" />
                 <ScalarProperty Name="MaYeuCau" ColumnName="MaYeuCau" />

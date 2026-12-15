@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="11b133cc541b409f93a18ea4ad51ed2e" Name="Diagram1">
+        <EntityTypeShape EntityType="RoomRentalManagementModel.BanGiaoThietBi" Width="1.5" PointX="13.5" PointY="40.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.BangGiaDichVu" Width="1.5" PointX="15.75" PointY="42.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.CuDan" Width="1.5" PointX="3" PointY="37.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChiPhiPhong" Width="1.5" PointX="12.5" PointY="57.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChiPhiSuaChua" Width="1.5" PointX="10.5" PointY="41" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChiSoDongHo" Width="1.5" PointX="10.25" PointY="52.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChiTietHoaDon" Width="1.5" PointX="15.75" PointY="53.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChuKyHopDong" Width="1.5" PointX="5.25" PointY="38.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ChuTro" Width="1.5" PointX="1.5" PointY="20.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DangKyKhach" Width="1.5" PointX="8.25" PointY="38.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DanhMucThuChi" Width="1.5" PointX="0.75" PointY="40" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DayTro" Width="1.5" PointX="3.75" PointY="26" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DichVu" Width="1.5" PointX="13.5" PointY="62.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DichVuPhong" Width="1.5" PointX="18.75" PointY="43.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DieuChinhHoaDon" Width="1.5" PointX="15.75" PointY="45.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.DongHo" Width="1.5" PointX="8" PointY="63.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.GiaoDichThuChi" Width="1.5" PointX="3" PointY="44.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.HoaDon" Width="1.5" PointX="13.5" PointY="51.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.HopDong" Width="1.5" PointX="5.25" PointY="43" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.HopDongThanhVien" Width="1.5" PointX="5.25" PointY="34.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.KyTinhTien" Width="1.5" PointX="11.25" PointY="61.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.KhuTro" Width="1.5" PointX="1.5" PointY="25.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.LichSuCuTru" Width="1.5" PointX="13.5" PointY="37" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.LichSuKhach" Width="1.5" PointX="13.5" PointY="44.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.LichSuSuaChua" Width="1.5" PointX="10.5" PointY="49" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.LoaiThietBi" Width="1.5" PointX="3.75" PointY="22.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.LoaiXe" Width="1.5" PointX="6" PointY="31.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.NguoiNhanThongBao" Width="1.5" PointX="3" PointY="49" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.NhanVien" Width="1.5" PointX="8" PointY="48.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.NhatKyHeThong" Width="1.5" PointX="3" PointY="56.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.PhanBoThanhToan" Width="1.5" PointX="15.75" PointY="60.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.PhanCongNhanVien" Width="1.5" PointX="16.25" PointY="49.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.PhanCongSuaChua" Width="1.5" PointX="13.5" PointY="48.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.Phong" Width="1.5" PointX="8.25" PointY="24.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.PhuLucHopDong" Width="1.5" PointX="7.5" PointY="56" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.Quyen" Width="1.5" PointX="7.75" PointY="68.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.TaiKhoan" Width="1.5" PointX="0.75" PointY="43.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.TaiKhoanNganHang" Width="1.5" PointX="3" PointY="60.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.TaiKhoanVaiTro" Width="1.5" PointX="3" PointY="52.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.TaiLieuHopDong" Width="1.5" PointX="7.5" PointY="59.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.Tang" Width="1.5" PointX="6" PointY="26.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ThanhToan" Width="1.5" PointX="3" PointY="67.25" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ThietBiPhong" Width="1.5" PointX="6" PointY="21.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.ThongBao" Width="1.5" PointX="11" PointY="44.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.VaiTro" Width="1.5" PointX="0.75" PointY="52" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.VaiTroQuyen" Width="1.5" PointX="10" PointY="57.125" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.Xe" Width="1.5" PointX="8.25" PointY="33.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.XePhong" Width="1.5" PointX="10.5" PointY="33.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.YeuCauSuaChua" Width="1.5" PointX="8.25" PointY="43.125" IsExpanded="true" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_BGTTB_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_BGTTB_ThietBi" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_BGDV_DichVu" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_BGDV_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CKHD_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CuDan_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DKK_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HDTV_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HopDong_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSCT_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_Xe_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_YCSC_CuDan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CPP_ChiSo" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CPP_DichVu" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CPP_Ky" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CPP_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CPSC_YeuCau" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CSDH_DongHo" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CSDH_NhanVien" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CTHD_DichVu" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CTHD_HoaDon" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CKHD_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_KhuTro_ChuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_NhanVien_ChuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DKK_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSK_DKK" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_GDTC_DanhMuc" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DayTro_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_Tang_DayTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DongHo_DichVu" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DVP_DichVu" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DVP_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DCHD_HoaDon" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DCHD_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_DongHo_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_GDTC_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_GDTC_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HoaDon_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HoaDon_Ky" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HoaDon_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PBTT_HoaDon" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HDTV_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HopDong_NguoiTao" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_HopDong_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSCT_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PLHD_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TLHD_HopDong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_KTT_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PCNV_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_ThongBao_KhuTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSCT_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSK_NhanVien" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSSC_NhanVien" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_LSSC_YeuCau" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TBP_Loai" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_Xe_LoaiXe" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_NNTB_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_NNTB_ThongBao" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_NhanVien_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PCNV_NhanVien" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PCSC_NhanVien" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_NKHT_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PBTT_ThanhToan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_PCSC_YeuCau" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_Phong_Tang" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TBP_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_XP_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_YCSC_Phong" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_VTQ_Quyen" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TaiKhoanNganHang_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TKVT_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_ThanhToan_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_ThongBao_TaiKhoan" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_TKVT_VaiTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_YCSC_ThietBi" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_VTQ_VaiTro" ManuallyRouted="false" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_XP_Xe" ManuallyRouted="false" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>
