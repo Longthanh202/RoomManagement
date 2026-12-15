@@ -338,7 +338,11 @@ namespace Web.Services.OwnerService
                 model.NgayThanhToan < 1 ||
                 model.NgayThanhToan > 31 ||
                 model.GiaThue < 0 ||
-                model.TienCoc < 0)
+                model.TienCoc < 0 ||
+                model.ChiSoDienDauKy < 0 ||
+                model.ChiSoNuocDauKy < 0 ||
+                model.SoXe < 0 ||
+                model.SoXe > 100)
             {
                 return "Thông tin hợp đồng chưa hợp lệ.";
             }
@@ -393,6 +397,9 @@ namespace Web.Services.OwnerService
                 TienCoc = model.TienCoc,
                 NgayThanhToan = model.NgayThanhToan,
                 SoThangThanhToan = 1,
+                ChiSoDienDauKy = model.ChiSoDienDauKy,
+                ChiSoNuocDauKy = model.ChiSoNuocDauKy,
+                SoXeBanDau = model.SoXe,
                 TrangThai = "ChoDuyet",
                 NgayTao = DateTime.Now,
                 NguoiTao = ownerAccount.Id
@@ -569,6 +576,43 @@ namespace Web.Services.OwnerService
             var account = _repository.GetOwnerAccount(username);
             return account != null &&
                 _repository.MarkNotificationRead(account.Id, notificationRecipientId);
+        }
+
+        public string GenerateMonthlyInvoice(string username, GenerateInvoiceViewModel model)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            var account = _repository.GetOwnerAccount(username);
+            if (owner == null || account == null)
+            {
+                return "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.";
+            }
+
+            if (model.Thang < 1 || model.Thang > 12 ||
+                model.Nam < 2020 || model.Nam > DateTime.Today.Year ||
+                model.ChiSoDienCuoi < 0 ||
+                model.ChiSoDienCuoi > 999999999999 ||
+                model.ChiSoNuocCuoi < 0 ||
+                model.ChiSoNuocCuoi > 999999999999 ||
+                model.SoXe < 0 ||
+                model.SoXe > 100)
+            {
+                return "Thông tin kỳ tính tiền hoặc chỉ số không hợp lệ.";
+            }
+
+            if (new DateTime(model.Nam, model.Thang, 1) >
+                new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1))
+            {
+                return "Không thể lập hóa đơn cho kỳ tính tiền trong tương lai.";
+            }
+
+            try
+            {
+                return _repository.GenerateMonthlyInvoice(owner.Id, account.Id, model);
+            }
+            catch (DbUpdateException)
+            {
+                return "Không thể lưu hóa đơn. Hãy tải lại trang để kiểm tra hóa đơn trong kỳ.";
+            }
         }
 
         private static string Clean(string value)

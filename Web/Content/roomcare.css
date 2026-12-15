@@ -1,5 +1,27 @@
 @charset "UTF-8";
 
+.rc-billing-card {
+    margin-bottom: 16px;
+}
+
+.rc-billing-form {
+    max-width: 760px;
+}
+
+.rc-billing-service-title {
+    margin: 20px 0 8px;
+    color: var(--rc-ink);
+    font-size: 15px;
+}
+
+.rc-billing-service-row {
+    align-items: flex-end;
+}
+
+.rc-billing-service-row > div {
+    flex: 1;
+}
+
 :root {
     --rc-forest: #123c35;
     --rc-green: #1c7561;

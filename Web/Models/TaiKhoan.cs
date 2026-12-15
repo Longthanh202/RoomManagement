@@ -24,6 +24,7 @@ namespace Web.Models
             this.NguoiNhanThongBao = new HashSet<NguoiNhanThongBao>();
             this.NhanVien = new HashSet<NhanVien>();
             this.NhatKyHeThong = new HashSet<NhatKyHeThong>();
+            this.TaiKhoanNganHang = new HashSet<TaiKhoanNganHang>();
             this.TaiKhoanVaiTro = new HashSet<TaiKhoanVaiTro>();
             this.ThanhToan = new HashSet<ThanhToan>();
             this.ThongBao = new HashSet<ThongBao>();
@@ -54,6 +55,8 @@ namespace Web.Models
         public virtual ICollection<NhanVien> NhanVien { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<NhatKyHeThong> NhatKyHeThong { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<TaiKhoanNganHang> TaiKhoanNganHang { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<TaiKhoanVaiTro> TaiKhoanVaiTro { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

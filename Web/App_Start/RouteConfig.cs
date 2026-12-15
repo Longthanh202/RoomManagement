@@ -232,6 +232,15 @@ namespace Web
                 });
 
             routes.MapRoute(
+                name: "OwnerGenerateMonthlyInvoice",
+                url: "owner/hoa-don/create",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "GenerateMonthlyInvoice"
+                });
+
+            routes.MapRoute(
                 name: "OwnerMarkNotificationRead",
                 url: "owner/thong-bao/read/{id}",
                 defaults: new

@@ -62,6 +62,7 @@ namespace Web.Models
         public virtual DbSet<PhuLucHopDong> PhuLucHopDong { get; set; }
         public virtual DbSet<Quyen> Quyen { get; set; }
         public virtual DbSet<TaiKhoan> TaiKhoan { get; set; }
+        public virtual DbSet<TaiKhoanNganHang> TaiKhoanNganHang { get; set; }
         public virtual DbSet<TaiKhoanVaiTro> TaiKhoanVaiTro { get; set; }
         public virtual DbSet<TaiLieuHopDong> TaiLieuHopDong { get; set; }
         public virtual DbSet<Tang> Tang { get; set; }

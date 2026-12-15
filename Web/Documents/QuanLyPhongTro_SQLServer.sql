@@ -233,6 +233,9 @@ CREATE TABLE dbo.HopDong (
     TienCoc DECIMAL(18,2) NOT NULL CONSTRAINT DF_HopDong_TienCoc DEFAULT 0, -- Tien dat coc
     NgayThanhToan INT NOT NULL CONSTRAINT DF_HopDong_NgayTT DEFAULT 5, -- Ngay den han hang thang
     SoThangThanhToan INT NOT NULL CONSTRAINT DF_HopDong_SoThang DEFAULT 1, -- Chu ky thu tien
+    ChiSoDienDauKy DECIMAL(18,3) NOT NULL CONSTRAINT DF_HopDong_ChiSoDien DEFAULT 0,
+    ChiSoNuocDauKy DECIMAL(18,3) NOT NULL CONSTRAINT DF_HopDong_ChiSoNuoc DEFAULT 0,
+    SoXeBanDau INT NOT NULL CONSTRAINT DF_HopDong_SoXe DEFAULT 0,
     DieuKhoan NVARCHAR(MAX) NULL,                 -- Dieu khoan hop dong
     TrangThai VARCHAR(30) NOT NULL CONSTRAINT DF_HopDong_TrangThai DEFAULT 'ChoDuyet',
     NgayTao DATETIME2 NOT NULL CONSTRAINT DF_HopDong_NgayTao DEFAULT SYSDATETIME(),
@@ -244,7 +247,9 @@ CREATE TABLE dbo.HopDong (
     CONSTRAINT CK_HopDong_Ngay CHECK (NgayKetThuc > NgayBatDau),
     CONSTRAINT CK_HopDong_Tien CHECK (GiaThue >= 0 AND TienCoc >= 0),
     CONSTRAINT CK_HopDong_NgayTT CHECK (NgayThanhToan BETWEEN 1 AND 31),
-    CONSTRAINT CK_HopDong_SoThang CHECK (SoThangThanhToan > 0)
+    CONSTRAINT CK_HopDong_SoThang CHECK (SoThangThanhToan > 0),
+    CONSTRAINT CK_HopDong_ChiSo CHECK (ChiSoDienDauKy >= 0 AND ChiSoNuocDauKy >= 0),
+    CONSTRAINT CK_HopDong_SoXe CHECK (SoXeBanDau BETWEEN 0 AND 100)
 );
 GO
 

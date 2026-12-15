@@ -131,6 +131,9 @@
                                     <div class="rc-member-record-heading"><div><strong>@contract.MaHopDong · @contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @contract.Phong.MaPhong</strong><span>@contract.NgayBatDau.ToString("dd/MM/yyyy") – @contract.NgayKetThuc.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(isCurrentContract ? "is-active" : "is-inactive")">@(isCurrentContract ? "Đang hiệu lực" : contract.TrangThai)</span></div>
                                     <div class="rc-member-amount-row"><span>Giá thuê</span><strong>@contract.GiaThue.ToString("N0") ₫ / tháng</strong></div>
                                     <div class="rc-member-amount-row"><span>Tiền cọc</span><span>@contract.TienCoc.ToString("N0") ₫</span></div>
+                                    <div class="rc-member-amount-row"><span>Chỉ số điện đầu kỳ</span><span>@contract.ChiSoDienDauKy.ToString("0.###") kWh</span></div>
+                                    <div class="rc-member-amount-row"><span>Chỉ số nước đầu kỳ</span><span>@contract.ChiSoNuocDauKy.ToString("0.###") m³</span></div>
+                                    <div class="rc-member-amount-row"><span>Số xe ban đầu</span><span>@contract.SoXeBanDau</span></div>
                                     <p>Thành viên đang ở: @string.Join(", ", occupants)</p>
                                 </article>
                             }
@@ -171,26 +174,40 @@
                         <div class="rc-member-list">
                             @foreach (var bill in Model.HoaDon)
                             {
+                                var invoice = bill.HoaDon;
                                 <article class="rc-member-record">
-                                    <div class="rc-member-record-heading"><div><strong>@bill.MaHoaDon</strong><span>Phòng @bill.Phong.MaPhong · lập ngày @bill.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(bill.ConNo.GetValueOrDefault() > 0 ? "is-pending" : "is-active")">@(string.IsNullOrWhiteSpace(bill.TrangThai) ? "Chưa cập nhật" : bill.TrangThai)</span></div>
-                                    <div class="rc-member-amount-row"><span>Tổng thanh toán</span><strong>@bill.TongThanhToan.ToString("N0") ₫</strong></div>
-                                    <div class="rc-member-amount-row"><span>Đã thanh toán</span><span>@bill.DaThanhToan.ToString("N0") ₫</span></div>
-                                    <div class="rc-member-amount-row"><span>Còn nợ · hạn @bill.HanThanhToan.ToString("dd/MM/yyyy")</span><strong>@bill.ConNo.GetValueOrDefault().ToString("N0") ₫</strong></div>
-                                    @if (bill.ChiTietHoaDon.Count > 0)
+                                    <div class="rc-member-record-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · lập ngày @invoice.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(invoice.ConNo.GetValueOrDefault() > 0 ? "is-pending" : "is-active")">@(string.IsNullOrWhiteSpace(invoice.TrangThai) ? "Chưa cập nhật" : invoice.TrangThai)</span></div>
+                                    <div class="rc-member-amount-row"><span>Tổng thanh toán</span><strong>@invoice.TongThanhToan.ToString("N0") ₫</strong></div>
+                                    <div class="rc-member-amount-row"><span>Đã thanh toán</span><span>@invoice.DaThanhToan.ToString("N0") ₫</span></div>
+                                    <div class="rc-member-amount-row"><span>Còn nợ · hạn @invoice.HanThanhToan.ToString("dd/MM/yyyy")</span><strong>@invoice.ConNo.GetValueOrDefault().ToString("N0") ₫</strong></div>
+                                    @if (invoice.ChiTietHoaDon.Count > 0)
                                     {
                                         <details class="rc-member-details">
                                             <summary>Xem chi tiết khoản thu</summary><ul>
-                                                @foreach (var line in bill.ChiTietHoaDon)
+                                                @foreach (var line in invoice.ChiTietHoaDon)
                                                 {
-                                                    <li><span>@line.TenKhoanThu · @line.SoLuong.ToString("N0") @line.DonViTinh</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li>
-}
+                                                    <li><span>@line.TenKhoanThu · @line.SoLuong.ToString("N0") @line.DonViTinh@(string.IsNullOrWhiteSpace(line.GhiChu) ? "" : " · " + line.GhiChu)</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li>
+                                                }
                                         </ul>
-                                    </details>
-                                }
+                                        </details>
+                                    }
+                                    @if (!string.IsNullOrWhiteSpace(bill.PaymentQrUrl))
+                                    {
+                                        <div class="rc-invoice-qr">
+                                            <img src="@bill.PaymentQrUrl" alt="Mã QR thanh toán hóa đơn @invoice.MaHoaDon" loading="lazy" />
+                                            <div><strong>Quét mã QR để chuyển khoản</strong><span>Ngân hàng @Model.PaymentQrBankCode · @Model.PaymentQrAccountName</span><small>Nội dung chuyển khoản: @invoice.MaHoaDon</small></div>
+                                        </div>
+                                    }
                                 </article>
                             }
                         </div>
-                        <p class="rc-form-hint">RoomCare chưa tích hợp thanh toán trực tuyến. Vui lòng thanh toán theo hướng dẫn của chủ trọ; trạng thái hóa đơn chỉ cập nhật sau khi được xác nhận.</p>
+                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản; hóa đơn chỉ được cập nhật sau khi chủ trọ xác nhận đã nhận tiền.</p>
+                        if (string.IsNullOrWhiteSpace(Model.PaymentQrBankCode) ||
+                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountNumber) ||
+                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountName))
+                        {
+                            <p class="rc-form-hint">Chủ trọ chưa cấu hình thông tin VietQR.</p>
+                        }
                     }
                 </section>
 

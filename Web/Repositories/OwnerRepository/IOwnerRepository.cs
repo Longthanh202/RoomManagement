@@ -56,5 +56,9 @@ namespace Web.Repositories.OwnerRepository
         void CreateService(DichVu service);
         bool SetServicePrice(long ownerId, SetServicePriceViewModel model);
         bool MarkNotificationRead(long accountId, long notificationRecipientId);
+        string GenerateMonthlyInvoice(
+            long ownerId,
+            long ownerAccountId,
+            GenerateInvoiceViewModel model);
     }
 }

@@ -69,6 +69,11 @@ namespace Web.Repositories.OwnerRepository
                 .Where(x => x.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId)
                 .OrderByDescending(x => x.NgayTao)
                 .ToList();
+            var activeBillingContracts = contracts
+                .Where(x => x.TrangThai == "DangHieuLuc" &&
+                    x.NgayBatDau.Date <= DateTime.Today &&
+                    x.NgayKetThuc.Date >= DateTime.Today)
+                .ToList();
 
             return new OwnerDashboardViewModel
             {
@@ -82,6 +87,7 @@ namespace Web.Repositories.OwnerRepository
                 CuDan = residents,
                 Phong = rooms,
                 HopDong = contracts,
+                HopDongTinhTien = BuildContractBillingViews(activeBillingContracts),
                 LichSuCuTru = _db.LichSuCuTru
                     .Include("CuDan")
                     .Include("HopDong")
@@ -638,6 +644,447 @@ namespace Web.Repositories.OwnerRepository
             }
 
             return true;
+        }
+
+        public string GenerateMonthlyInvoice(
+            long ownerId,
+            long ownerAccountId,
+            GenerateInvoiceViewModel model)
+        {
+            var monthStart = new DateTime(model.Nam, model.Thang, 1);
+            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+            using (var transaction = _db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var contract = _db.HopDong
+                    .Include("Phong.Tang.DayTro.KhuTro")
+                    .Include("CuDan")
+                    .Include("HopDongThanhVien.CuDan.TaiKhoan")
+                    .FirstOrDefault(x =>
+                        x.Id == model.HopDongId &&
+                        x.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId &&
+                        x.TrangThai == "DangHieuLuc" &&
+                        x.NgayBatDau <= monthEnd &&
+                        x.NgayKetThuc >= monthStart);
+                if (contract == null)
+                {
+                    return "Không tìm thấy hợp đồng đang hiệu lực trong kỳ đã chọn.";
+                }
+
+                var propertyId = contract.Phong.Tang.DayTro.KhuTroId;
+                var cycle = _db.KyTinhTien.FirstOrDefault(x =>
+                    x.KhuTroId == propertyId &&
+                    x.TuNgay == monthStart &&
+                    x.DenNgay == monthEnd);
+                if (cycle == null)
+                {
+                    cycle = new KyTinhTien
+                    {
+                        KhuTroId = propertyId,
+                        TenKy = "Tháng " + model.Thang.ToString("00") + "/" + model.Nam,
+                        TuNgay = monthStart,
+                        DenNgay = monthEnd,
+                        HanThanhToan = GetDueDate(monthStart, contract.NgayThanhToan),
+                        TrangThai = "Moi"
+                    };
+                    _db.KyTinhTien.Add(cycle);
+                    _db.SaveChanges();
+                }
+
+                if (_db.HoaDon.Any(x =>
+                    x.PhongId == contract.PhongId && x.KyTinhTienId == cycle.Id))
+                {
+                    return "Phòng này đã có hóa đơn trong kỳ đã chọn.";
+                }
+
+                var roomRates = _db.DichVuPhong
+                    .Include("DichVu")
+                    .Where(x =>
+                        x.PhongId == contract.PhongId &&
+                        x.NgayBatDau <= monthEnd &&
+                        (!x.NgayKetThuc.HasValue || x.NgayKetThuc >= monthStart) &&
+                        x.DichVu.TrangThai)
+                    .ToList()
+                    .GroupBy(x => x.DichVuId)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.OrderByDescending(rate => rate.NgayBatDau).First());
+                var propertyRates = _db.BangGiaDichVu
+                    .Include("DichVu")
+                    .Where(x =>
+                        x.KhuTroId == propertyId &&
+                        x.TuNgay <= monthEnd &&
+                        (!x.DenNgay.HasValue || x.DenNgay >= monthStart) &&
+                        x.DichVu.TrangThai)
+                    .ToList()
+                    .GroupBy(x => x.DichVuId)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.OrderByDescending(rate => rate.TuNgay).First());
+
+                var invoice = new HoaDon
+                {
+                    MaHoaDon = "RC-" + model.Nam + model.Thang.ToString("00") + "-" +
+                        Guid.NewGuid().ToString("N").Substring(0, 8).ToUpperInvariant(),
+                    PhongId = contract.PhongId,
+                    HopDongId = contract.Id,
+                    KyTinhTienId = cycle.Id,
+                    NgayLap = DateTime.Today,
+                    HanThanhToan = GetDueDate(monthStart, contract.NgayThanhToan),
+                    GiamGia = 0,
+                    DaThanhToan = 0,
+                    TrangThai = "ChuaThanhToan",
+                    NgayTao = DateTime.Now
+                };
+                var lines = new List<ChiTietHoaDon>
+                {
+                    new ChiTietHoaDon
+                    {
+                        TenKhoanThu = "Tiền thuê phòng",
+                        SoLuong = 1,
+                        DonViTinh = "tháng",
+                        DonGia = contract.GiaThue,
+                        ThanhTien = contract.GiaThue
+                    }
+                };
+                var recordedReadings = new List<ChiSoDongHo>();
+                foreach (var serviceId in propertyRates.Keys.Union(roomRates.Keys))
+                {
+                    var roomRate = roomRates.ContainsKey(serviceId)
+                        ? roomRates[serviceId]
+                        : null;
+                    var propertyRate = propertyRates.ContainsKey(serviceId)
+                        ? propertyRates[serviceId]
+                        : null;
+                    var service = roomRate != null
+                        ? roomRate.DichVu
+                        : propertyRate.DichVu;
+                    var unitPrice = roomRate != null
+                        ? roomRate.DonGia
+                        : propertyRate.DonGia;
+                    decimal quantity;
+                    string note = null;
+                    if (service.LoaiTinhPhi == "TheoChiSo" &&
+                        IsElectricityService(service))
+                    {
+                        if (!TryAddMeterReading(
+                            contract,
+                            service,
+                            model.ChiSoDienCuoi,
+                            monthStart,
+                            monthEnd,
+                            recordedReadings,
+                            out quantity,
+                            out note))
+                        {
+                            return "Chỉ số điện cuối kỳ không được nhỏ hơn chỉ số trước đó.";
+                        }
+                    }
+                    else if (service.LoaiTinhPhi == "TheoChiSo" &&
+                        IsWaterService(service))
+                    {
+                        if (!TryAddMeterReading(
+                            contract,
+                            service,
+                            model.ChiSoNuocCuoi,
+                            monthStart,
+                            monthEnd,
+                            recordedReadings,
+                            out quantity,
+                            out note))
+                        {
+                            return "Chỉ số nước cuối kỳ không được nhỏ hơn chỉ số trước đó.";
+                        }
+                    }
+                    else if (service.LoaiTinhPhi == "TheoXe")
+                    {
+                        quantity = model.SoXe;
+                    }
+                    else if (service.LoaiTinhPhi == "TheoNguoi")
+                    {
+                        quantity = contract.HopDongThanhVien.Count(x =>
+                            x.TrangThai &&
+                            x.NgayBatDau <= monthEnd &&
+                            (!x.NgayKetThuc.HasValue || x.NgayKetThuc >= monthStart));
+                    }
+                    else if (service.LoaiTinhPhi == "CoDinh")
+                    {
+                        quantity = 1;
+                    }
+                    else
+                    {
+                        var input = model.SoLuongDichVu == null
+                            ? null
+                            : model.SoLuongDichVu.FirstOrDefault(x =>
+                                x.DichVuId == service.Id);
+                        if (input == null || input.SoLuong < 0 ||
+                            input.SoLuong > 999999999999999)
+                        {
+                            return "Vui lòng nhập số lượng hợp lệ cho dịch vụ " +
+                                service.TenDichVu + ".";
+                        }
+
+                        quantity = input.SoLuong;
+                    }
+
+                    const decimal maximumInvoiceAmount = 9999999999999999.99m;
+                    if (quantity > 0 && unitPrice > maximumInvoiceAmount / quantity)
+                    {
+                        return "Số tiền dịch vụ " + service.TenDichVu +
+                            " vượt giới hạn cho phép.";
+                    }
+
+                    decimal amount = decimal.Round(quantity * unitPrice, 2);
+                    lines.Add(new ChiTietHoaDon
+                    {
+                        DichVuId = service.Id,
+                        TenKhoanThu = service.TenDichVu,
+                        SoLuong = quantity,
+                        DonViTinh = service.DonViTinh,
+                        DonGia = unitPrice,
+                        ThanhTien = amount,
+                        GhiChu = note
+                    });
+                }
+
+                invoice.TongTien = lines.Sum(x => x.ThanhTien);
+                if (invoice.TongTien > 9999999999999999.99m)
+                {
+                    return "Tổng hóa đơn vượt giới hạn cho phép.";
+                }
+                invoice.TongThanhToan = invoice.TongTien;
+                foreach (var line in lines)
+                {
+                    invoice.ChiTietHoaDon.Add(line);
+                }
+
+                _db.HoaDon.Add(invoice);
+                _db.SaveChanges();
+
+                foreach (var reading in recordedReadings)
+                {
+                    _db.ChiSoDongHo.Add(reading);
+                }
+
+                var recipients = contract.HopDongThanhVien
+                    .Where(x => x.TrangThai &&
+                        x.NgayBatDau <= monthEnd &&
+                        (!x.NgayKetThuc.HasValue || x.NgayKetThuc >= monthStart))
+                    .Select(x => x.CuDan.TaiKhoanId)
+                    .Where(x => x.HasValue)
+                    .Select(x => x.Value)
+                    .ToList();
+                if (contract.CuDan.TaiKhoanId.HasValue)
+                {
+                    recipients.Add(contract.CuDan.TaiKhoanId.Value);
+                }
+                recipients = recipients.Distinct().ToList();
+
+                var notification = new ThongBao
+                {
+                    TieuDe = "Hóa đơn tháng " + model.Thang.ToString("00") + "/" + model.Nam,
+                    NoiDung = "Hóa đơn phòng " + contract.Phong.MaPhong +
+                        " đã được lập. Tổng thanh toán: " +
+                        invoice.TongThanhToan.ToString("N0") + " ₫, hạn thanh toán " +
+                        invoice.HanThanhToan.ToString("dd/MM/yyyy") + ".",
+                    LoaiThongBao = "HoaDon",
+                    KhuTroId = propertyId,
+                    NguoiTao = ownerAccountId,
+                    LoaiDoiTuongThamChieu = "HoaDon",
+                    DoiTuongThamChieuId = invoice.Id,
+                    NgayTao = DateTime.Now
+                };
+                _db.ThongBao.Add(notification);
+                _db.SaveChanges();
+                foreach (var accountId in recipients)
+                {
+                    _db.NguoiNhanThongBao.Add(new NguoiNhanThongBao
+                    {
+                        ThongBaoId = notification.Id,
+                        TaiKhoanId = accountId,
+                        DaDoc = false
+                    });
+                }
+
+                _db.SaveChanges();
+                transaction.Commit();
+                return null;
+            }
+        }
+
+        private IList<ContractBillingViewModel> BuildContractBillingViews(
+            IList<HopDong> contracts)
+        {
+            var roomIds = contracts.Select(x => x.PhongId).Distinct().ToList();
+            var propertyIds = contracts.Select(x => x.Phong.Tang.DayTro.KhuTroId)
+                .Distinct().ToList();
+            var roomRates = _db.DichVuPhong
+                .Include("DichVu")
+                .Where(x => roomIds.Contains(x.PhongId) &&
+                    x.NgayBatDau <= DateTime.Today &&
+                    x.DichVu.TrangThai)
+                .ToList();
+            var propertyRates = _db.BangGiaDichVu
+                .Include("DichVu")
+                .Where(x => propertyIds.Contains(x.KhuTroId) &&
+                    x.TuNgay <= DateTime.Today &&
+                    x.DichVu.TrangThai)
+                .ToList();
+            var meters = _db.DongHo
+                .Include("DichVu")
+                .Where(x => roomIds.Contains(x.PhongId) && x.TrangThai)
+                .ToList();
+
+            return contracts.Select(contract =>
+            {
+                var roomOverrides = roomRates
+                    .Where(x => x.PhongId == contract.PhongId)
+                    .GroupBy(x => x.DichVuId)
+                    .Select(x => x.OrderByDescending(rate => rate.NgayBatDau).First())
+                    .ToList();
+                var serviceRows = roomOverrides.Select(rate =>
+                    new BillingServiceViewModel
+                    {
+                        DichVuId = rate.DichVuId,
+                        MaDichVu = rate.DichVu.MaDichVu,
+                        TenDichVu = rate.DichVu.TenDichVu,
+                        LoaiTinhPhi = rate.DichVu.LoaiTinhPhi,
+                        DonViTinh = rate.DichVu.DonViTinh,
+                        DonGia = rate.DonGia
+                    }).ToList();
+                var overrides = roomOverrides.Select(x => x.DichVuId).ToList();
+                serviceRows.AddRange(propertyRates
+                    .Where(x => x.KhuTroId == contract.Phong.Tang.DayTro.KhuTroId &&
+                        !overrides.Contains(x.DichVuId))
+                    .GroupBy(x => x.DichVuId)
+                    .Select(x => x.OrderByDescending(rate => rate.TuNgay).First())
+                    .Select(rate => new BillingServiceViewModel
+                    {
+                        DichVuId = rate.DichVuId,
+                        MaDichVu = rate.DichVu.MaDichVu,
+                        TenDichVu = rate.DichVu.TenDichVu,
+                        LoaiTinhPhi = rate.DichVu.LoaiTinhPhi,
+                        DonViTinh = rate.DichVu.DonViTinh,
+                        DonGia = rate.DonGia
+                    }));
+                var roomMeters = meters.Where(x => x.PhongId == contract.PhongId).ToList();
+                var electricityMeter = roomMeters.FirstOrDefault(x =>
+                    IsElectricityService(x.DichVu));
+                var waterMeter = roomMeters.FirstOrDefault(x =>
+                    IsWaterService(x.DichVu));
+                return new ContractBillingViewModel
+                {
+                    HopDong = contract,
+                    DichVu = serviceRows.OrderBy(x => x.TenDichVu).ToList(),
+                    ChiSoDienHienTai = GetLatestMeterValue(
+                        electricityMeter,
+                        contract.ChiSoDienDauKy,
+                        contract.NgayBatDau),
+                    ChiSoNuocHienTai = GetLatestMeterValue(
+                        waterMeter,
+                        contract.ChiSoNuocDauKy,
+                        contract.NgayBatDau)
+                };
+            }).ToList();
+        }
+
+        private decimal GetLatestMeterValue(
+            DongHo meter,
+            decimal fallback,
+            DateTime contractStart)
+        {
+            if (meter == null)
+            {
+                return fallback;
+            }
+
+            var reading = _db.ChiSoDongHo
+                .Where(x =>
+                    x.DongHoId == meter.Id &&
+                    x.NgayGhi >= contractStart)
+                .OrderByDescending(x => x.NgayGhi)
+                .FirstOrDefault();
+            return reading == null ? fallback : reading.ChiSoMoi;
+        }
+
+        private bool TryAddMeterReading(
+            HopDong contract,
+            DichVu service,
+            decimal currentReading,
+            DateTime monthStart,
+            DateTime monthEnd,
+            IList<ChiSoDongHo> readings,
+            out decimal consumption,
+            out string note)
+        {
+            var meter = _db.DongHo.FirstOrDefault(x =>
+                x.PhongId == contract.PhongId &&
+                x.DichVuId == service.Id &&
+                x.TrangThai);
+            var initialReading = IsElectricityService(service)
+                ? contract.ChiSoDienDauKy
+                : contract.ChiSoNuocDauKy;
+            if (meter == null)
+            {
+                meter = new DongHo
+                {
+                    PhongId = contract.PhongId,
+                    DichVuId = service.Id,
+                    MaDongHo = "RC-" + Guid.NewGuid().ToString("N").Substring(0, 16).ToUpperInvariant(),
+                    ChiSoBanDau = initialReading,
+                    NgayLapDat = contract.NgayBatDau.Date,
+                    TrangThai = true
+                };
+                _db.DongHo.Add(meter);
+                _db.SaveChanges();
+            }
+
+            var previous = _db.ChiSoDongHo
+                .Where(x =>
+                    x.DongHoId == meter.Id &&
+                    x.NgayGhi >= contract.NgayBatDau &&
+                    x.NgayGhi < monthStart)
+                .OrderByDescending(x => x.NgayGhi)
+                .FirstOrDefault();
+            var previousReading = previous == null ? initialReading : previous.ChiSoMoi;
+            if (currentReading < previousReading)
+            {
+                consumption = 0;
+                note = null;
+                return false;
+            }
+
+            consumption = currentReading - previousReading;
+            note = "Chỉ số " + previousReading.ToString("0.###") + " → " +
+                currentReading.ToString("0.###");
+            readings.Add(new ChiSoDongHo
+            {
+                DongHoId = meter.Id,
+                NgayGhi = monthEnd.AddDays(1).AddTicks(-1),
+                ChiSoCu = previousReading,
+                ChiSoMoi = currentReading,
+                GhiChu = note
+            });
+            return true;
+        }
+
+        private static bool IsElectricityService(DichVu service)
+        {
+            return string.Equals(service.MaDichVu, "DIEN", StringComparison.OrdinalIgnoreCase) ||
+                service.TenDichVu.IndexOf("điện", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                service.TenDichVu.IndexOf("dien", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static bool IsWaterService(DichVu service)
+        {
+            return string.Equals(service.MaDichVu, "NUOC", StringComparison.OrdinalIgnoreCase) ||
+                service.TenDichVu.IndexOf("nước", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                service.TenDichVu.IndexOf("nuoc", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
+        private static DateTime GetDueDate(DateTime monthStart, int day)
+        {
+            var lastDay = DateTime.DaysInMonth(monthStart.Year, monthStart.Month);
+            return new DateTime(monthStart.Year, monthStart.Month, Math.Min(day, lastDay));
         }
     }
 

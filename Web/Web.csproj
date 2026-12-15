@@ -174,166 +174,169 @@
     <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\DecimalModelBinder.cs" />
     <Compile Include="Models\BangGiaDichVu.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\BanGiaoThietBi.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiPhiPhong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiPhiSuaChua.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiSoDongHo.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiTietHoaDon.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChuKyHopDong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChuTro.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\CuDan.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DangKyKhach.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DanhMucThuChi.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DayTro.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DichVu.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DichVuPhong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DieuChinhHoaDon.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\DongHo.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\GiaoDichThuChi.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\HoaDon.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\HopDong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\HopDongThanhVien.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\KhuTro.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\KyTinhTien.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\LichSuCuTru.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\LichSuKhach.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\LichSuSuaChua.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\LoaiThietBi.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\LoaiXe.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\NguoiNhanThongBao.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\NhanVien.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\NhatKyHeThong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\PhanBoThanhToan.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\PhanCongNhanVien.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\PhanCongSuaChua.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\Phong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\PhuLucHopDong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyPhongTroModel.Context.cs">
+    <Compile Include="Models\QuanLyPhongTroEntities.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyPhongTroModel.Context.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.Context.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyPhongTroModel.cs">
+    <Compile Include="Models\QuanLyPhongTroEntities.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
-    <Compile Include="Models\QuanLyPhongTroModel.Designer.cs">
+    <Compile Include="Models\QuanLyPhongTroEntities.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
-      <DependentUpon>QuanLyPhongTroModel.edmx</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.edmx</DependentUpon>
     </Compile>
     <Compile Include="Models\Quyen.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\TaiKhoan.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\TaiKhoanNganHang.cs">
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\TaiKhoanVaiTro.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\TaiLieuHopDong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\Tang.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ThanhToan.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ThietBiPhong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ThongBao.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\VaiTro.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\VaiTroQuyen.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ViewModel\ChangePasswordViewModel.cs" />
     <Compile Include="Models\ViewModel\RegisterOwnerViewModel.cs" />
     <Compile Include="Models\ViewModel\MemberPortalViewModels.cs" />
     <Compile Include="Models\Xe.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\XePhong.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\YeuCauSuaChua.cs">
-      <DependentUpon>QuanLyPhongTroModel.tt</DependentUpon>
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\TaiKhoanRepository\ITaiKhoanRepository.cs" />
@@ -367,25 +370,25 @@
     <Content Include="Global.asax" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\roomcare.css" />
-    <Content Include="Models\QuanLyPhongTroModel.Context.tt">
+    <Content Include="Models\QuanLyPhongTroEntities.Context.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QuanLyPhongTroModel.edmx</DependentUpon>
-      <LastGenOutput>QuanLyPhongTroModel.Context.cs</LastGenOutput>
+      <DependentUpon>QuanLyPhongTroEntities.edmx</DependentUpon>
+      <LastGenOutput>QuanLyPhongTroEntities.Context.cs</LastGenOutput>
     </Content>
-    <Content Include="Models\QuanLyPhongTroModel.tt">
+    <Content Include="Models\QuanLyPhongTroEntities.tt">
       <Generator>TextTemplatingFileGenerator</Generator>
-      <DependentUpon>QuanLyPhongTroModel.edmx</DependentUpon>
-      <LastGenOutput>QuanLyPhongTroModel.cs</LastGenOutput>
+      <DependentUpon>QuanLyPhongTroEntities.edmx</DependentUpon>
+      <LastGenOutput>QuanLyPhongTroEntities.cs</LastGenOutput>
     </Content>
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\roomcare-member-dashboard.js" />
-    <EntityDeploy Include="Models\QuanLyPhongTroModel.edmx">
+    <EntityDeploy Include="Models\QuanLyPhongTroEntities.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
-      <LastGenOutput>QuanLyPhongTroModel.Designer.cs</LastGenOutput>
+      <LastGenOutput>QuanLyPhongTroEntities.Designer.cs</LastGenOutput>
     </EntityDeploy>
-    <Content Include="Models\QuanLyPhongTroModel.edmx.diagram">
-      <DependentUpon>QuanLyPhongTroModel.edmx</DependentUpon>
+    <Content Include="Models\QuanLyPhongTroEntities.edmx.diagram">
+      <DependentUpon>QuanLyPhongTroEntities.edmx</DependentUpon>
     </Content>
     <None Include="Scripts\jquery-3.4.1.intellisense.js" />
     <Content Include="Scripts\jquery-3.4.1.js" />

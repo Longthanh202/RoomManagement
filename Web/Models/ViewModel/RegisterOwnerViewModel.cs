@@ -107,6 +107,56 @@ namespace Web.Models.ViewModel
         public IList<BangGiaDichVu> BangGiaDichVu { get; set; }
         public IList<NguoiNhanThongBao> ThongBao { get; set; }
         public int SoThongBaoChuaDoc { get; set; }
+        public IList<ContractBillingViewModel> HopDongTinhTien { get; set; }
+    }
+
+    public class ContractBillingViewModel
+    {
+        public HopDong HopDong { get; set; }
+        public IList<BillingServiceViewModel> DichVu { get; set; }
+        public decimal ChiSoDienHienTai { get; set; }
+        public decimal ChiSoNuocHienTai { get; set; }
+    }
+
+    public class BillingServiceViewModel
+    {
+        public long DichVuId { get; set; }
+        public string MaDichVu { get; set; }
+        public string TenDichVu { get; set; }
+        public string LoaiTinhPhi { get; set; }
+        public string DonViTinh { get; set; }
+        public decimal DonGia { get; set; }
+    }
+
+    public class GenerateInvoiceViewModel
+    {
+        [Required]
+        public long HopDongId { get; set; }
+
+        [Range(1, 12)]
+        public int Thang { get; set; }
+
+        [Range(2020, 9998)]
+        public int Nam { get; set; }
+
+        [Range(0, 999999999999)]
+        public decimal ChiSoDienCuoi { get; set; }
+
+        [Range(0, 999999999999)]
+        public decimal ChiSoNuocCuoi { get; set; }
+
+        [Range(0, 100)]
+        public int SoXe { get; set; }
+
+        public IList<InvoiceServiceQuantityViewModel> SoLuongDichVu { get; set; }
+    }
+
+    public class InvoiceServiceQuantityViewModel
+    {
+        public long DichVuId { get; set; }
+
+        [Range(0, 999999999999999)]
+        public decimal SoLuong { get; set; }
     }
 
     public class AssignEmployeeViewModel
@@ -307,6 +357,15 @@ namespace Web.Models.ViewModel
 
         [Range(1, 31, ErrorMessage = "Ngày thanh toán từ 1 đến 31")]
         public int NgayThanhToan { get; set; }
+
+        [Range(0, 999999999999, ErrorMessage = "Chỉ số điện đầu kỳ không hợp lệ")]
+        public decimal ChiSoDienDauKy { get; set; }
+
+        [Range(0, 999999999999, ErrorMessage = "Chỉ số nước đầu kỳ không hợp lệ")]
+        public decimal ChiSoNuocDauKy { get; set; }
+
+        [Range(0, 100, ErrorMessage = "Số xe phải từ 0 đến 100")]
+        public int SoXe { get; set; }
     }
 
     public class CreateKhuTroViewModel
