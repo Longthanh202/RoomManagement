@@ -1,5 +1,6 @@
 ﻿@using System.Linq
 @using System.Collections.Generic
+@using Web.Helpers
 @model Web.Models.ViewModel.OwnerDashboardViewModel
 @{
     Layout = null;
@@ -335,7 +336,7 @@
                                                 <td>@contract.GiaThue.ToString("N0") ₫<small>Cọc @contract.TienCoc.ToString("N0") ₫</small></td>
                                                 <td>@contract.HopDongThanhVien.Count(x => x.TrangThai) người</td>
                                                 <td>
-                                                    <span class="rc-status-pill @(contract.TrangThai == "DangHieuLuc" ? "is-active" : contract.TrangThai == "ChoDuyet" ? "is-pending" : "is-inactive")">@contract.TrangThai</span>
+                                                    <span class="rc-status-pill @(contract.TrangThai == "DangHieuLuc" ? "is-active" : contract.TrangThai == "ChoDuyet" ? "is-pending" : "is-inactive")">@DisplayLabels.Status(contract.TrangThai)</span>
                                                     <button class="rc-text-button rc-contract-detail" type="button" data-toggle="modal" data-target="#contractDetailsModal" data-code="@contract.MaHopDong" data-resident="@contract.CuDan.HoTen" data-room="@contract.Phong.MaPhong" data-location="@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro" data-start="@contract.NgayBatDau.ToString("dd/MM/yyyy")" data-end="@contract.NgayKetThuc.ToString("dd/MM/yyyy")" data-rent="@contract.GiaThue.ToString("N0") ₫" data-deposit="@contract.TienCoc.ToString("N0") ₫" data-electric-start="@contract.ChiSoDienDauKy.ToString("0.###")" data-water-start="@contract.ChiSoNuocDauKy.ToString("0.###")" data-vehicles="@contract.SoXeBanDau" data-payment="@contract.NgayThanhToan" data-members="@(string.Join(", ", contract.HopDongThanhVien.Where(x => x.TrangThai).Select(x => x.CuDan.HoTen)))" data-terms="@(contract.DieuKhoan ?? "Chưa có điều khoản bổ sung")">Chi tiết</button>
                                                     @if (contract.TrangThai == "ChoDuyet")
                                                     {
@@ -369,10 +370,43 @@
                             </div>
                         }
                     </section>
+                    <section class="rc-surface rc-audit-history">
+                        <div class="rc-section-heading"><div><span class="rc-eyebrow">NHẬT KÝ</span><h2>Lịch sử hợp đồng</h2><p>Theo dõi thời điểm tạo, duyệt, từ chối và kết thúc hợp đồng.</p></div></div>
+                        @if (Model.LichSuHopDong.Count == 0)
+                        {
+                            <div class="rc-empty-state"><strong>Chưa có lịch sử hợp đồng</strong><span>Những thay đổi tiếp theo sẽ được ghi lại tại đây.</span></div>
+                        }
+                        else
+                        {
+                            <div class="rc-table-wrap">
+                                <table class="rc-data-table">
+                                    <thead><tr><th>Thời gian</th><th>Hợp đồng</th><th>Thao tác</th><th>Thông tin trước</th><th>Thông tin sau</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var entry in Model.LichSuHopDong)
+                                        {
+                                            <tr><td>@entry.ThoiGian.ToString("dd/MM/yyyy HH:mm")</td><td>@entry.MaHopDong</td><td>@DisplayLabels.Action(entry.HanhDong)</td><td>@(string.IsNullOrWhiteSpace(entry.DuLieuCu) ? "—" : DisplayLabels.Status(entry.DuLieuCu))</td><td>@DisplayLabels.Status(entry.DuLieuMoi)</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </section>
                 </section>
 
                 <section class="rc-workspace-panel" id="panel-billing">
                     <div class="rc-page-heading"><div><span class="rc-eyebrow">THU TIỀN</span><h1>Lập hóa đơn tháng</h1><p>Chốt chỉ số, cập nhật số lượng dịch vụ theo thực tế và gửi thông báo cho cư dân.</p></div></div>
+                    <section class="rc-surface rc-reminder-settings">
+                        <div><strong>Nhắc hợp đồng sắp hết hạn</strong><span>Gửi thông báo mỗi ngày lúc 02:00 khi hợp đồng còn tối đa một tháng.</span></div>
+                        @using (Html.BeginForm("SetContractReminderEnabled", "Owner", FormMethod.Post, new { @class = "rc-reminder-setting-form" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <select class="form-control" name="enabled" aria-label="Cấu hình nhắc hợp đồng">
+                                <option value="true" @(Model.ContractReminderEnabled ? "selected" : null)>Bật nhắc tự động</option>
+                                <option value="false" @(!Model.ContractReminderEnabled ? "selected" : null)>Tắt nhắc tự động</option>
+                            </select>
+                            <button class="btn rc-btn-secondary" type="submit">Lưu</button>
+                        }
+                    </section>
                     <section class="rc-surface rc-payment-review">
                         <div class="rc-section-heading">
                             <div><span class="rc-eyebrow">ĐỐI SOÁT</span><h2>Chứng từ chờ xác nhận</h2><p>Cư dân đã gửi ảnh chuyển khoản; chỉ xác nhận sau khi đã kiểm tra tiền vào tài khoản.</p></div>
@@ -409,6 +443,50 @@
                                                 @Html.AntiForgeryToken()
                                                 <button class="btn rc-btn-primary" type="submit">Xác nhận đã nhận tiền</button>
                                             }
+                                        }
+                                    </article>
+                                }
+                            </div>
+                        }
+                    </section>
+                    <section class="rc-surface rc-invoice-history">
+                        <div class="rc-section-heading"><div><span class="rc-eyebrow">TRA CỨU</span><h2>Lịch sử hóa đơn & thanh toán</h2><p>Lọc theo kỳ để xem lại chi tiết hóa đơn, trạng thái thanh toán và ảnh chứng từ.</p></div></div>
+                        @using (Html.BeginForm("Index", "Owner", FormMethod.Get, new { @class = "rc-invoice-filter" }))
+                        {
+                            <input type="hidden" name="panel" value="billing" />
+                            <label>Tháng<select name="month" class="form-control"><option value="0" @(Model.InvoiceMonth == 0 ? "selected" : null)>Tất cả</option>@for (var month = 1; month <= 12; month++) { <option value="@month" @(Model.InvoiceMonth == month ? "selected" : null)>@month.ToString("00")</option> }</select></label>
+                            <label>Năm<select name="year" class="form-control"><option value="0" @(Model.InvoiceYear == 0 ? "selected" : null)>Tất cả</option>@foreach (var year in Model.InvoiceYears) { <option value="@year" @(Model.InvoiceYear == year ? "selected" : null)>@year</option> }</select></label>
+                            <button class="btn rc-btn-primary" type="submit">Lọc hóa đơn</button>
+                        }
+                        @if (Model.LichSuHoaDon.Count == 0)
+                        {
+                            <div class="rc-empty-state"><strong>Không có hóa đơn trong kỳ đã chọn</strong><span>Hãy thử chọn tháng/năm khác hoặc xem tất cả kỳ.</span></div>
+                        }
+                        else
+                        {
+                            <div class="rc-invoice-history-list">
+                                @foreach (var history in Model.LichSuHoaDon)
+                                {
+                                    var invoice = history.HoaDon;
+                                    <article class="rc-invoice-history-card">
+                                        <div class="rc-invoice-history-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · @invoice.NgayLap.ToString("dd/MM/yyyy") · Hợp đồng @invoice.HopDong.MaHopDong</span></div><span class="rc-status-pill @(invoice.ConNo.GetValueOrDefault() <= 0 ? "is-active" : "is-pending")">@DisplayLabels.Status(invoice.TrangThai)</span></div>
+                                        <div class="rc-member-amount-row"><span>Tổng hóa đơn</span><strong>@invoice.TongThanhToan.ToString("N0") ₫</strong></div>
+                                        @if (history.LichSuThanhToan.Count == 0)
+                                        {
+                                            <p class="rc-form-hint">Chưa có giao dịch thanh toán.</p>
+                                        }
+                                        else
+                                        {
+                                            <div class="rc-payment-history-list">
+                                                @foreach (var payment in history.LichSuThanhToan)
+                                                {
+                                                    <div><span>@payment.NgayTao.ToString("dd/MM/yyyy HH:mm") · @DisplayLabels.Status(payment.TrangThai)</span><strong>@payment.SoTien.ToString("N0") ₫</strong>@if (payment.CoChungTu) { <a href="@Url.RouteUrl("OwnerInvoicePaymentProof", new { id = payment.ThanhToanId })" target="_blank" rel="noopener">Xem chứng từ</a> }</div>
+                                                }
+                                            </div>
+                                        }
+                                        @if (invoice.ChiTietHoaDon.Count > 0)
+                                        {
+                                            <details class="rc-member-details"><summary>Chi tiết khoản thu</summary><ul>@foreach (var line in invoice.ChiTietHoaDon) { <li><span>@DisplayLabels.Service(line.DichVu == null ? null : line.DichVu.MaDichVu, line.TenKhoanThu) · @line.SoLuong.ToString("N0") @DisplayLabels.Unit(line.DonViTinh)</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li> }</ul></details>
                                         }
                                     </article>
                                 }
@@ -471,7 +549,7 @@
                                                      x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
                                                 {
                                                     <div class="rc-modal-form-row rc-billing-service-row">
-                                                        <div><label>@service.TenDichVu · @service.DonGia.ToString("N0") ₫/@service.DonViTinh</label><input name="SoLuongDichVu[@customIndex].SoLuong" class="form-control" type="number" min="0" step="0.001" value="1" required /></div>
+                                                        <div><label>@DisplayLabels.Service(service.MaDichVu, service.TenDichVu) · @service.DonGia.ToString("N0") ₫/@DisplayLabels.Unit(service.DonViTinh)</label><input name="SoLuongDichVu[@customIndex].SoLuong" class="form-control" type="number" min="0" step="0.001" value="1" required /></div>
                                                         <input type="hidden" name="SoLuongDichVu[@customIndex].DichVuId" value="@service.DichVuId" />
                                                     </div>
                                                     customIndex++;
@@ -519,8 +597,8 @@
                         {
                             var servicePrices = Model.BangGiaDichVu.Where(x => x.DichVuId == service.Id).ToList();
                             <article class="rc-surface rc-service-card">
-                                <div class="rc-service-card-heading"><span class="rc-panel-icon rc-panel-icon-blue">◇</span><div><h2>@service.TenDichVu</h2><span>@service.MaDichVu · @(service.DonViTinh ?? "Đơn vị")</span></div></div>
-                                <p>@(string.IsNullOrWhiteSpace(service.MoTa) ? "Phương thức tính: " + service.LoaiTinhPhi : service.MoTa)</p>
+                                <div class="rc-service-card-heading"><span class="rc-panel-icon rc-panel-icon-blue">◇</span><div><h2>@DisplayLabels.Service(service.MaDichVu, service.TenDichVu)</h2><span>@service.MaDichVu · @(DisplayLabels.Unit(service.DonViTinh) ?? "Đơn vị")</span></div></div>
+                                <p>@(string.IsNullOrWhiteSpace(service.MoTa) ? "Phương thức tính: " + DisplayLabels.BillingType(service.LoaiTinhPhi) : service.MoTa)</p>
                                 @if (servicePrices.Count == 0)
                                 {
                                     <div class="rc-service-no-price">Chưa thiết lập giá cho khu trọ.</div>
@@ -702,7 +780,7 @@
                 {
                     @Html.AntiForgeryToken()
                     <label for="PriceKhuTroId">Khu trọ</label><select id="PriceKhuTroId" name="KhuTroId" class="form-control" required><option value="">Chọn khu trọ</option>@foreach (var khu in Model.KhuTro) { <option value="@khu.Id">@khu.TenKhuTro</option> }</select>
-                    <label for="DichVuId">Dịch vụ</label><select id="DichVuId" name="DichVuId" class="form-control" required><option value="">Chọn dịch vụ</option>@foreach (var service in Model.DichVu) { <option value="@service.Id">@service.TenDichVu · @service.DonViTinh</option> }</select>
+                    <label for="DichVuId">Dịch vụ</label><select id="DichVuId" name="DichVuId" class="form-control" required><option value="">Chọn dịch vụ</option>@foreach (var service in Model.DichVu) { <option value="@service.Id">@DisplayLabels.Service(service.MaDichVu, service.TenDichVu) · @DisplayLabels.Unit(service.DonViTinh)</option> }</select>
                     <label for="DonGia">Đơn giá (₫)</label><input id="DonGia" name="DonGia" class="form-control" type="number" min="0" step="100" required />
                     <label for="TuNgay">Ngày áp dụng</label><input id="TuNgay" name="TuNgay" class="form-control" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
                     <div class="rc-modal-actions"><button type="button" class="btn rc-btn-secondary" data-dismiss="modal">Hủy</button><button class="btn rc-btn-primary" type="submit">Lưu giá dịch vụ</button></div>

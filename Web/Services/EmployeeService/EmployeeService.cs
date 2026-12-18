@@ -12,11 +12,18 @@ namespace Web.Services.EmployeeService
             _repository = repository;
         }
 
-        public EmployeeDashboardViewModel GetDashboard(string username)
+        public EmployeeDashboardViewModel GetDashboard(string username, int month, int year)
         {
             return string.IsNullOrWhiteSpace(username)
                 ? null
-                : _repository.GetDashboard(username.Trim());
+                : _repository.GetDashboard(username.Trim(), month, year);
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            return string.IsNullOrWhiteSpace(username) || paymentId <= 0
+                ? null
+                : _repository.GetInvoicePaymentProofFileName(username.Trim(), paymentId);
         }
 
         public string UpdateRepairStatus(string username, UpdateRepairStatusViewModel model)

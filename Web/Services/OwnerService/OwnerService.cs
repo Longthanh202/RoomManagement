@@ -17,13 +17,13 @@ namespace Web.Services.OwnerService
             _repository = repository;
         }
 
-        public OwnerDashboardViewModel GetDashboard(string username)
+        public OwnerDashboardViewModel GetDashboard(string username, int month, int year)
         {
             var owner = _repository.GetOwnerByUsername(username);
             var account = _repository.GetOwnerAccount(username);
             return owner == null
                 ? null
-                : _repository.GetDashboard(owner.Id, account.Id, owner.HoTen);
+                : _repository.GetDashboard(owner.Id, account.Id, owner.HoTen, month, year);
         }
 
         public bool IsOwnerActive(string username)
@@ -635,6 +635,14 @@ namespace Web.Services.OwnerService
             return owner == null
                 ? null
                 : _repository.GetInvoicePaymentProofFileName(owner.Id, paymentId);
+        }
+
+        public string SetContractReminderEnabled(string username, bool enabled)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            return owner != null && _repository.SetContractReminderEnabled(owner.Id, enabled)
+                ? null
+                : "Không thể lưu cài đặt nhắc hợp đồng. Vui lòng thử lại.";
         }
 
         private static string Clean(string value)

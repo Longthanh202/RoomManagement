@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
@@ -17,7 +18,7 @@ namespace Web.Repositories.ResidentRepository
             _db = db;
         }
 
-        public ResidentDashboardViewModel GetDashboard(string username)
+        public ResidentDashboardViewModel GetDashboard(string username, int month, int year)
         {
             var account = _db.TaiKhoan.FirstOrDefault(x =>
                 x.TenDangNhap == username &&
@@ -36,6 +37,7 @@ namespace Web.Repositories.ResidentRepository
             }
 
             var today = DateTime.Today;
+            NormalizeInvoicePeriod(ref month, ref year);
             var currentContracts = _db.HopDong
                 .Include("Phong.Tang.DayTro.KhuTro")
                 .Where(x =>
@@ -107,6 +109,7 @@ namespace Web.Repositories.ResidentRepository
                 {
                     serviceRates.Add(new ResidentServicePriceViewModel
                     {
+                        MaDichVu = price.DichVu.MaDichVu,
                         TenDichVu = price.DichVu.TenDichVu,
                         LoaiTinhPhi = price.DichVu.LoaiTinhPhi,
                         DonViTinh = price.DichVu.DonViTinh,
@@ -129,6 +132,7 @@ namespace Web.Repositories.ResidentRepository
                 {
                     serviceRates.Add(new ResidentServicePriceViewModel
                     {
+                        MaDichVu = price.DichVu.MaDichVu,
                         TenDichVu = price.DichVu.TenDichVu,
                         LoaiTinhPhi = price.DichVu.LoaiTinhPhi,
                         DonViTinh = price.DichVu.DonViTinh,
@@ -145,9 +149,11 @@ namespace Web.Repositories.ResidentRepository
                 .Include("ChiTietHoaDon.DichVu")
                 .Include("Phong")
                 .Include("HopDong.Phong.Tang.DayTro.KhuTro.ChuTro")
-                .Where(x => contractIds.Contains(x.HopDongId))
+                .Include("PhanBoThanhToan.ThanhToan")
+                .Where(x => contractIds.Contains(x.HopDongId));
+            invoices = FilterInvoices(invoices, month, year);
+            var invoiceList = invoices
                 .OrderByDescending(x => x.NgayLap)
-                .Take(50)
                 .ToList();
             var ownerEmails = invoices
                 .Select(x => x.HopDong.Phong.Tang.DayTro.KhuTro.ChuTro.Email)
@@ -181,21 +187,39 @@ namespace Web.Repositories.ResidentRepository
             {
                 HoTen = resident.HoTen,
                 TenDangNhap = account.TenDangNhap,
+                InvoiceMonth = month,
+                InvoiceYear = year,
+                InvoiceYears = GetInvoiceYears(),
                 YeuCauDoiMatKhau = account.YeuCauDoiMatKhau,
                 CoHopDongHienTai = currentContracts.Count > 0,
                 HopDong = residentContracts,
+                LichSuHopDong = GetContractAuditHistory(residentContracts),
                 LichSuCuTru = _db.LichSuCuTru
                     .Include("Phong.Tang.DayTro.KhuTro")
                     .Where(x => x.CuDanId == resident.Id)
                     .OrderByDescending(x => x.NgayVao)
                     .Take(50)
                     .ToList(),
-                HoaDon = invoices.Select(x =>
+                HoaDon = invoiceList.Select(x =>
                 {
                     var bankAccount = FindBankAccount(bankAccounts, x);
                     return new ResidentInvoiceViewModel
                     {
                         HoaDon = x,
+                        LichSuThanhToan = x.PhanBoThanhToan
+                            .OrderByDescending(payment => payment.ThanhToan.NgayTao)
+                            .Select(payment => new InvoicePaymentHistoryViewModel
+                            {
+                                ThanhToanId = payment.ThanhToan.Id,
+                                SoTien = payment.SoTienPhanBo,
+                                TrangThai = payment.ThanhToan.TrangThai,
+                                NgayTao = payment.ThanhToan.NgayTao,
+                                NgayThanhToan = payment.ThanhToan.NgayThanhToan,
+                                CoChungTu = PaymentProofStorage.TryGetFileName(
+                                    payment.ThanhToan.GhiChu,
+                                    out var ignoredFileName)
+                            })
+                            .ToList(),
                         PaymentQrUrl = BuildPaymentQrUrl(x, bankAccount),
                         PaymentQrBankName = bankAccount == null
                             ? null
@@ -337,6 +361,19 @@ namespace Web.Repositories.ResidentRepository
                     SoTienPhanBo = invoice.ConNo.Value
                 });
                 _db.SaveChanges();
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = account.Id,
+                    TenBang = "HoaDon",
+                    IdBanGhi = invoice.Id,
+                    HanhDong = "GuiChungTuThanhToan",
+                    DuLieuCu = invoice.TrangThai,
+                    DuLieuMoi = "ChoXacNhan; SoTien=" +
+                        invoice.ConNo.Value.ToString("0.##") +
+                        "; MaGiaoDich=" + payment.MaGiaoDich,
+                    ThoiGian = DateTime.Now
+                });
+                _db.SaveChanges();
 
                 var notification = new ThongBao
                 {
@@ -364,6 +401,37 @@ namespace Web.Repositories.ResidentRepository
             }
 
             return null;
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            var account = _db.TaiKhoan.FirstOrDefault(x =>
+                x.TenDangNhap == username &&
+                x.TrangThai &&
+                x.LoaiTaiKhoan == "CuDan");
+            var resident = account == null
+                ? null
+                : _db.CuDan.FirstOrDefault(x =>
+                    x.TaiKhoanId == account.Id && x.TrangThai);
+            if (resident == null)
+            {
+                return null;
+            }
+
+            var payment = _db.ThanhToan
+                .Include("PhanBoThanhToan.HoaDon.HopDong")
+                .FirstOrDefault(x =>
+                    x.Id == paymentId &&
+                    (x.TrangThai == "ChoXacNhan" || x.TrangThai == "ThanhCong") &&
+                    x.PhanBoThanhToan.Any(allocation =>
+                        allocation.HoaDon.HopDong.CuDanDaiDienId == resident.Id ||
+                        allocation.HoaDon.HopDong.HopDongThanhVien.Any(member =>
+                            member.CuDanId == resident.Id)));
+            string fileName;
+            return payment != null &&
+                PaymentProofStorage.TryGetFileName(payment.GhiChu, out fileName)
+                    ? fileName
+                    : null;
         }
 
         public bool CreateRepairRequest(string username, CreateRepairRequestViewModel model)
@@ -476,6 +544,80 @@ namespace Web.Repositories.ResidentRepository
                 .Where(x => x.TaiKhoanId == accountId)
                 .OrderByDescending(x => x.ThongBao.NgayTao)
                 .Take(20)
+                .ToList();
+        }
+
+        private IList<ContractAuditViewModel> GetContractAuditHistory(
+            IList<HopDong> contracts)
+        {
+            var contractIds = contracts.Select(x => x.Id).ToList();
+            if (contractIds.Count == 0)
+            {
+                return new System.Collections.Generic.List<ContractAuditViewModel>();
+            }
+
+            var contractsById = contracts.ToDictionary(x => x.Id);
+            return _db.NhatKyHeThong
+                .Where(x =>
+                    x.TenBang == "HopDong" &&
+                    x.IdBanGhi.HasValue &&
+                    contractIds.Contains(x.IdBanGhi.Value))
+                .OrderByDescending(x => x.ThoiGian)
+                .Take(100)
+                .ToList()
+                .Select(x => new ContractAuditViewModel
+                {
+                    HopDongId = x.IdBanGhi.Value,
+                    MaHopDong = contractsById[x.IdBanGhi.Value].MaHopDong,
+                    HanhDong = x.HanhDong,
+                    DuLieuCu = x.DuLieuCu,
+                    DuLieuMoi = x.DuLieuMoi,
+                    ThoiGian = x.ThoiGian
+                })
+                .ToList();
+        }
+
+        private static IQueryable<HoaDon> FilterInvoices(
+            IQueryable<HoaDon> invoices,
+            int month,
+            int year)
+        {
+            if (year > 0 && month > 0)
+            {
+                var start = new DateTime(year, month, 1);
+                var end = start.AddMonths(1);
+                return invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+            }
+
+            if (year > 0)
+            {
+                var start = new DateTime(year, 1, 1);
+                var end = start.AddYears(1);
+                return invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+            }
+
+            return month > 0
+                ? invoices.Where(x => x.NgayLap.Month == month)
+                : invoices;
+        }
+
+        private static void NormalizeInvoicePeriod(ref int month, ref int year)
+        {
+            if (month < 0 || month > 12)
+            {
+                month = 0;
+            }
+
+            if (year < 2020 || year > DateTime.Today.Year)
+            {
+                year = 0;
+            }
+        }
+
+        private static IList<int> GetInvoiceYears()
+        {
+            return Enumerable.Range(2020, DateTime.Today.Year - 2019)
+                .Reverse()
                 .ToList();
         }
 

@@ -2292,6 +2292,143 @@ body {
     grid-column: 1 / -1;
 }
 
+.rc-reminder-settings {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+}
+
+.rc-reminder-settings > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.rc-reminder-settings strong {
+    color: var(--rc-ink);
+    font-size: 13px;
+}
+
+.rc-reminder-settings span {
+    color: var(--rc-muted);
+    font-size: 11px;
+}
+
+.rc-reminder-setting-form,
+.rc-invoice-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 9px;
+}
+
+.rc-reminder-setting-form .form-control,
+.rc-invoice-filter .form-control {
+    min-width: 115px;
+    height: 38px;
+    border-color: var(--rc-line);
+    border-radius: 8px;
+    box-shadow: none;
+}
+
+.rc-invoice-filter {
+    margin: 0 0 14px;
+}
+
+.rc-invoice-filter label {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    color: var(--rc-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.rc-invoice-filter .btn {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 11px;
+}
+
+.rc-invoice-history-list {
+    display: grid;
+    gap: 10px;
+}
+
+.rc-invoice-history-card {
+    min-width: 0;
+    padding: 13px;
+    border: 1px solid var(--rc-line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.rc-invoice-history-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.rc-invoice-history-heading > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.rc-invoice-history-heading strong {
+    color: var(--rc-ink);
+    font-size: 13px;
+}
+
+.rc-invoice-history-heading > div > span {
+    color: var(--rc-muted);
+    font-size: 11px;
+}
+
+.rc-payment-history-list {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.rc-payment-history-list > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 9px;
+    border-radius: 7px;
+    background: #f7faf8;
+    color: var(--rc-muted);
+    font-size: 10px;
+}
+
+.rc-payment-history-list strong {
+    color: var(--rc-ink);
+    white-space: nowrap;
+}
+
+.rc-payment-history-list a {
+    color: var(--rc-green);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rc-audit-history {
+    margin-top: 14px;
+    padding: 16px;
+}
+
+.rc-audit-history h3 {
+    margin: 0 0 10px;
+    color: var(--rc-ink);
+    font-size: 14px;
+}
+
 .rc-member-record-heading {
     display: flex;
     align-items: flex-start;

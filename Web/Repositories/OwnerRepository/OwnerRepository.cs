@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using System.Data.SqlClient;
 using Web.Helpers;
 using Web.Models;
 using Web.Models.ViewModel;
@@ -36,7 +37,12 @@ namespace Web.Repositories.OwnerRepository
                 x.LoaiTaiKhoan == "ChuTro");
         }
 
-        public OwnerDashboardViewModel GetDashboard(long ownerId, long accountId, string ownerName)
+        public OwnerDashboardViewModel GetDashboard(
+            long ownerId,
+            long accountId,
+            string ownerName,
+            int month,
+            int year)
         {
             var rooms = _db.Phong
                 .Include("Tang.DayTro.KhuTro")
@@ -75,6 +81,21 @@ namespace Web.Repositories.OwnerRepository
                     x.NgayBatDau.Date <= DateTime.Today &&
                     x.NgayKetThuc.Date >= DateTime.Today)
                 .ToList();
+            NormalizeInvoicePeriod(ref month, ref year);
+            var invoices = FilterInvoices(
+                _db.HoaDon
+                    .Include("Phong")
+                    .Include("HopDong.CuDan")
+                    .Include("ChiTietHoaDon.DichVu")
+                    .Include("PhanBoThanhToan.ThanhToan")
+                    .Where(x => x.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId),
+                month,
+                year)
+                .OrderByDescending(x => x.NgayLap)
+                .ToList();
+            var contractReminderSetting = _db.Database.SqlQuery<ContractReminderSetting>(
+                "SELECT IsEnabled FROM dbo.CauHinhNhacHopDong WHERE ChuTroId = @p0",
+                ownerId).FirstOrDefault();
 
             return new OwnerDashboardViewModel
             {
@@ -89,6 +110,13 @@ namespace Web.Repositories.OwnerRepository
                 Phong = rooms,
                 HopDong = contracts,
                 HopDongTinhTien = BuildContractBillingViews(activeBillingContracts),
+                InvoiceMonth = month,
+                InvoiceYear = year,
+                InvoiceYears = GetInvoiceYears(),
+                LichSuHoaDon = BuildInvoiceHistory(invoices),
+                LichSuHopDong = GetContractAuditHistory(contracts),
+                ContractReminderEnabled = contractReminderSetting == null ||
+                    contractReminderSetting.IsEnabled,
                 LichSuCuTru = _db.LichSuCuTru
                     .Include("CuDan")
                     .Include("HopDong")
@@ -307,6 +335,16 @@ namespace Web.Repositories.OwnerRepository
 
                 room.TrangThai = "DaDat";
                 _db.SaveChanges();
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = contract.NguoiTao,
+                    TenBang = "HopDong",
+                    IdBanGhi = contract.Id,
+                    HanhDong = "TaoHopDong",
+                    DuLieuMoi = "ChoDuyet",
+                    ThoiGian = DateTime.Now
+                });
+                _db.SaveChanges();
                 transaction.Commit();
             }
         }
@@ -407,6 +445,16 @@ namespace Web.Repositories.OwnerRepository
                     HopDongId = contract.Id,
                     NgayVao = startDate
                 });
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = GetOwnerAccountId(ownerId),
+                    TenBang = "HopDong",
+                    IdBanGhi = contract.Id,
+                    HanhDong = "ThemThanhVien",
+                    DuLieuMoi = resident.HoTen + "; NgayBatDau=" +
+                        startDate.ToString("dd/MM/yyyy"),
+                    ThoiGian = DateTime.Now
+                });
                 _db.SaveChanges();
                 transaction.Commit();
                 return true;
@@ -419,6 +467,7 @@ namespace Web.Repositories.OwnerRepository
             {
                 var member = _db.HopDongThanhVien
                     .Include("HopDong.Phong")
+                    .Include("CuDan")
                     .FirstOrDefault(x =>
                         x.Id == model.HopDongThanhVienId &&
                         x.TrangThai &&
@@ -448,6 +497,19 @@ namespace Web.Repositories.OwnerRepository
                         : model.LyDo.Trim();
                 }
 
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = GetOwnerAccountId(ownerId),
+                    TenBang = "HopDong",
+                    IdBanGhi = member.HopDongId,
+                    HanhDong = "KetThucThanhVien",
+                    DuLieuCu = member.CuDan.HoTen,
+                    DuLieuMoi = "NgayKetThuc=" + member.NgayKetThuc.Value.ToString("dd/MM/yyyy") +
+                        "; LyDo=" + (string.IsNullOrWhiteSpace(model.LyDo)
+                            ? "Kết thúc cư trú"
+                            : model.LyDo.Trim()),
+                    ThoiGian = DateTime.Now
+                });
                 _db.SaveChanges();
                 transaction.Commit();
                 return true;
@@ -468,6 +530,7 @@ namespace Web.Repositories.OwnerRepository
                     return false;
                 }
 
+                var previousStatus = contract.TrangThai;
                 if (model.TrangThai == "DangHieuLuc" &&
                     contract.TrangThai == "ChoDuyet" &&
                     contract.NgayKetThuc.Date >= DateTime.Today)
@@ -564,6 +627,16 @@ namespace Web.Repositories.OwnerRepository
                     return false;
                 }
 
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = GetOwnerAccountId(ownerId),
+                    TenBang = "HopDong",
+                    IdBanGhi = contract.Id,
+                    HanhDong = "CapNhatTrangThai",
+                    DuLieuCu = previousStatus,
+                    DuLieuMoi = contract.TrangThai,
+                    ThoiGian = DateTime.Now
+                });
                 _db.SaveChanges();
                 transaction.Commit();
                 return true;
@@ -861,6 +934,17 @@ namespace Web.Repositories.OwnerRepository
 
                 _db.HoaDon.Add(invoice);
                 _db.SaveChanges();
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = ownerAccountId,
+                    TenBang = "HoaDon",
+                    IdBanGhi = invoice.Id,
+                    HanhDong = "LapHoaDon",
+                    DuLieuMoi = invoice.MaHoaDon + "; Ky=" +
+                        model.Thang.ToString("00") + "/" + model.Nam +
+                        "; TongTien=" + invoice.TongThanhToan.ToString("0.##"),
+                    ThoiGian = DateTime.Now
+                });
 
                 foreach (var reading in recordedReadings)
                 {
@@ -960,6 +1044,18 @@ namespace Web.Repositories.OwnerRepository
                     : "ThanhToanMotPhan";
 
                 _db.SaveChanges();
+                _db.NhatKyHeThong.Add(new NhatKyHeThong
+                {
+                    TaiKhoanId = ownerAccountId,
+                    TenBang = "HoaDon",
+                    IdBanGhi = invoice.Id,
+                    HanhDong = "XacNhanThanhToan",
+                    DuLieuCu = "ChoXacNhan",
+                    DuLieuMoi = "ThanhCong; SoTien=" + amountToApply.ToString("0.##") +
+                        "; MaGiaoDich=" + payment.MaGiaoDich,
+                    ThoiGian = DateTime.Now
+                });
+                _db.SaveChanges();
 
                 var notification = new ThongBao
                 {
@@ -999,7 +1095,7 @@ namespace Web.Repositories.OwnerRepository
                 .Include("PhanBoThanhToan.HoaDon.Phong.Tang.DayTro.KhuTro")
                 .FirstOrDefault(x =>
                     x.Id == paymentId &&
-                    x.TrangThai == "ChoXacNhan" &&
+                    (x.TrangThai == "ChoXacNhan" || x.TrangThai == "ThanhCong") &&
                     x.PhanBoThanhToan.Any(allocation =>
                         allocation.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId));
             string fileName;
@@ -1007,6 +1103,20 @@ namespace Web.Repositories.OwnerRepository
                 PaymentProofStorage.TryGetFileName(payment.GhiChu, out fileName)
                     ? fileName
                     : null;
+        }
+
+        public bool SetContractReminderEnabled(long ownerId, bool enabled)
+        {
+            return _db.Database.ExecuteSqlCommand(
+                    @"MERGE dbo.CauHinhNhacHopDong AS target
+                      USING (SELECT @ownerId AS ChuTroId, @enabled AS IsEnabled) AS source
+                      ON target.ChuTroId = source.ChuTroId
+                      WHEN MATCHED THEN
+                        UPDATE SET IsEnabled = source.IsEnabled, UpdatedAt = SYSDATETIME()
+                      WHEN NOT MATCHED THEN
+                        INSERT (ChuTroId, IsEnabled) VALUES (source.ChuTroId, source.IsEnabled);",
+                    new SqlParameter("@ownerId", ownerId),
+                    new SqlParameter("@enabled", enabled)) >= 0;
         }
 
         private IList<PendingInvoicePaymentViewModel> GetPendingInvoicePayments(long ownerId)
@@ -1054,6 +1164,127 @@ namespace Web.Repositories.OwnerRepository
             })
             .Where(x => x != null)
             .ToList();
+        }
+
+        private IList<InvoiceHistoryViewModel> BuildInvoiceHistory(
+            IList<HoaDon> invoices)
+        {
+            return invoices.Select(invoice => new InvoiceHistoryViewModel
+            {
+                HoaDon = invoice,
+                LichSuThanhToan = invoice.PhanBoThanhToan
+                    .OrderByDescending(x => x.ThanhToan.NgayTao)
+                    .Select(x => new InvoicePaymentHistoryViewModel
+                    {
+                        ThanhToanId = x.ThanhToan.Id,
+                        SoTien = x.SoTienPhanBo,
+                        TrangThai = x.ThanhToan.TrangThai,
+                        NgayTao = x.ThanhToan.NgayTao,
+                        NgayThanhToan = x.ThanhToan.NgayThanhToan,
+                        CoChungTu = PaymentProofStorage.TryGetFileName(
+                            x.ThanhToan.GhiChu,
+                            out var ignoredFileName)
+                    })
+                    .ToList()
+            }).ToList();
+        }
+
+        private IList<ContractAuditViewModel> GetContractAuditHistory(
+            IList<HopDong> contracts)
+        {
+            var contractIds = contracts.Select(x => x.Id).ToList();
+            if (contractIds.Count == 0)
+            {
+                return new List<ContractAuditViewModel>();
+            }
+
+            var contractsById = contracts.ToDictionary(x => x.Id);
+            return _db.NhatKyHeThong
+                .Where(x =>
+                    x.TenBang == "HopDong" &&
+                    x.IdBanGhi.HasValue &&
+                    contractIds.Contains(x.IdBanGhi.Value))
+                .OrderByDescending(x => x.ThoiGian)
+                .Take(200)
+                .ToList()
+                .Select(x =>
+                {
+                    var contract = contractsById[x.IdBanGhi.Value];
+                    return new ContractAuditViewModel
+                    {
+                        HopDongId = contract.Id,
+                        MaHopDong = contract.MaHopDong,
+                        HanhDong = x.HanhDong,
+                        DuLieuCu = x.DuLieuCu,
+                        DuLieuMoi = x.DuLieuMoi,
+                        ThoiGian = x.ThoiGian
+                    };
+                })
+                .ToList();
+        }
+
+        private static IQueryable<HoaDon> FilterInvoices(
+            IQueryable<HoaDon> invoices,
+            int month,
+            int year)
+        {
+            if (year > 0 && month > 0)
+            {
+                var start = new DateTime(year, month, 1);
+                var end = start.AddMonths(1);
+                return invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+            }
+
+            if (year > 0)
+            {
+                var start = new DateTime(year, 1, 1);
+                var end = start.AddYears(1);
+                return invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+            }
+
+            return month > 0
+                ? invoices.Where(x => x.NgayLap.Month == month)
+                : invoices;
+        }
+
+        private static void NormalizeInvoicePeriod(ref int month, ref int year)
+        {
+            if (month < 0 || month > 12)
+            {
+                month = 0;
+            }
+
+            if (year < 2020 || year > DateTime.Today.Year)
+            {
+                year = 0;
+            }
+        }
+
+        private static IList<int> GetInvoiceYears()
+        {
+            return Enumerable.Range(2020, DateTime.Today.Year - 2019)
+                .Reverse()
+                .ToList();
+        }
+
+        private long? GetOwnerAccountId(long ownerId)
+        {
+            var ownerEmail = _db.ChuTro
+                .Where(x => x.Id == ownerId)
+                .Select(x => x.Email)
+                .FirstOrDefault();
+            return _db.TaiKhoan
+                .Where(x =>
+                    x.Email == ownerEmail &&
+                    x.TrangThai &&
+                    x.LoaiTaiKhoan == "ChuTro")
+                .Select(x => (long?)x.Id)
+                .FirstOrDefault();
+        }
+
+        private sealed class ContractReminderSetting
+        {
+            public bool IsEnabled { get; set; }
         }
 
         private IList<ContractBillingViewModel> BuildContractBillingViews(

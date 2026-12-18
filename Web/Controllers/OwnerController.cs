@@ -20,9 +20,9 @@ namespace Web.Controllers
         }
 
         [HttpGet]
-        public ActionResult Index()
+        public ActionResult Index(int month = 0, int year = 0)
         {
-            var model = _ownerService.GetDashboard(User.Identity.Name);
+            var model = _ownerService.GetDashboard(User.Identity.Name, month, year);
             if (model == null)
             {
                 FormsAuthentication.SignOut();
@@ -222,6 +222,27 @@ namespace Web.Controllers
             Response.Cache.SetCacheability(HttpCacheability.Private);
             Response.Cache.SetNoStore();
             return File(path, contentType);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SetContractReminderEnabled(bool enabled)
+        {
+            string error = _ownerService.SetContractReminderEnabled(
+                User.Identity.Name,
+                enabled);
+            if (error != null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Success"] = enabled
+                    ? "Đã bật nhắc hợp đồng sắp hết hạn."
+                    : "Đã tắt nhắc hợp đồng sắp hết hạn.";
+            }
+
+            return RedirectToAction("Index", new { panel = "billing" });
         }
 
         private ActionResult Create(Func<string> operation, string invalidModelMessageCode, string successMessageCode)

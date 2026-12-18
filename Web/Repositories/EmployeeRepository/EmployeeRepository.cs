@@ -17,7 +17,7 @@ namespace Web.Repositories.EmployeeRepository
             _db = db;
         }
 
-        public EmployeeDashboardViewModel GetDashboard(string username)
+        public EmployeeDashboardViewModel GetDashboard(string username, int month, int year)
         {
             var employee = GetEmployee(username);
             if (employee == null)
@@ -27,6 +27,7 @@ namespace Web.Repositories.EmployeeRepository
 
             var permissions = GetPermissions(employee);
             var today = DateTime.Today;
+            NormalizeInvoicePeriod(ref month, ref year);
             var areaIds = GetAssignedAreaIds(employee.Id, today);
             var dashboard = new EmployeeDashboardViewModel
             {
@@ -40,6 +41,9 @@ namespace Web.Repositories.EmployeeRepository
                 CoQuyenXuLyKhach = permissions.CanHandleGuests,
                 CoQuyenXemCuDan = permissions.CanViewResidents,
                 CoQuyenXemHoaDon = permissions.CanViewInvoices,
+                InvoiceMonth = month,
+                InvoiceYear = year,
+                InvoiceYears = GetInvoiceYears(),
                 KhuTro = _db.KhuTro
                     .Where(x => areaIds.Contains(x.Id) && x.TrangThai)
                     .OrderBy(x => x.TenKhuTro)
@@ -73,13 +77,33 @@ namespace Web.Repositories.EmployeeRepository
 
             if (permissions.CanViewInvoices)
             {
-                dashboard.HoaDon = _db.HoaDon
+                var invoices = _db.HoaDon
                     .Include("Phong")
                     .Include("ChiTietHoaDon.DichVu")
-                    .Where(x => areaIds.Contains(x.Phong.Tang.DayTro.KhuTroId))
+                    .Include("PhanBoThanhToan.ThanhToan")
+                    .Where(x => areaIds.Contains(x.Phong.Tang.DayTro.KhuTroId));
+                if (year > 0 && month > 0)
+                {
+                    var start = new DateTime(year, month, 1);
+                    var end = start.AddMonths(1);
+                    invoices = invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+                }
+                else if (year > 0)
+                {
+                    var start = new DateTime(year, 1, 1);
+                    var end = start.AddYears(1);
+                    invoices = invoices.Where(x => x.NgayLap >= start && x.NgayLap < end);
+                }
+                else if (month > 0)
+                {
+                    invoices = invoices.Where(x => x.NgayLap.Month == month);
+                }
+
+                dashboard.HoaDon = invoices
+                    .Include("HopDong.CuDan")
                     .OrderByDescending(x => x.NgayLap)
-                    .Take(100)
                     .ToList();
+                dashboard.LichSuHoaDon = BuildInvoiceHistory(dashboard.HoaDon);
             }
 
             if (permissions.CanHandleRepairs)
@@ -110,6 +134,72 @@ namespace Web.Repositories.EmployeeRepository
             }
 
             return dashboard;
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            var employee = GetEmployee(username);
+            if (employee == null || !GetPermissions(employee).CanViewInvoices)
+            {
+                return null;
+            }
+
+            var areaIds = GetAssignedAreaIds(employee.Id, DateTime.Today);
+            var payment = _db.ThanhToan
+                .Include("PhanBoThanhToan.HoaDon.Phong.Tang.DayTro")
+                .FirstOrDefault(x =>
+                    x.Id == paymentId &&
+                    (x.TrangThai == "ChoXacNhan" || x.TrangThai == "ThanhCong") &&
+                    x.PhanBoThanhToan.Any(allocation =>
+                        areaIds.Contains(allocation.HoaDon.Phong.Tang.DayTro.KhuTroId)));
+            string fileName;
+            return payment != null &&
+                Web.Helpers.PaymentProofStorage.TryGetFileName(payment.GhiChu, out fileName)
+                    ? fileName
+                    : null;
+        }
+
+        private static IList<InvoiceHistoryViewModel> BuildInvoiceHistory(
+            IList<HoaDon> invoices)
+        {
+            return invoices.Select(invoice => new InvoiceHistoryViewModel
+            {
+                HoaDon = invoice,
+                LichSuThanhToan = invoice.PhanBoThanhToan
+                    .OrderByDescending(x => x.ThanhToan.NgayTao)
+                    .Select(x => new InvoicePaymentHistoryViewModel
+                    {
+                        ThanhToanId = x.ThanhToan.Id,
+                        SoTien = x.SoTienPhanBo,
+                        TrangThai = x.ThanhToan.TrangThai,
+                        NgayTao = x.ThanhToan.NgayTao,
+                        NgayThanhToan = x.ThanhToan.NgayThanhToan,
+                        CoChungTu = Web.Helpers.PaymentProofStorage.TryGetFileName(
+                            x.ThanhToan.GhiChu,
+                            out var ignoredFileName)
+                    })
+                    .ToList()
+            }).ToList();
+        }
+
+        private static void NormalizeInvoicePeriod(ref int month, ref int year)
+        {
+            if (month < 0 || month > 12)
+            {
+                month = 0;
+            }
+
+            if (year < 2020 || year > DateTime.Today.Year)
+            {
+                year = 0;
+            }
+        }
+
+        private static IList<int> GetInvoiceYears()
+        {
+            return Enumerable.Range(2020, DateTime.Today.Year - 2019)
+                .Reverse()
+                .ToList();
         }
 
         public bool UpdateRepairStatus(string username, UpdateRepairStatusViewModel model)

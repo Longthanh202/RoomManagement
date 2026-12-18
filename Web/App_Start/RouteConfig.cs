@@ -97,6 +97,15 @@ namespace Web
                 });
 
             routes.MapRoute(
+                name: "ResidentInvoicePaymentProof",
+                url: "cu-dan/thanh-toan/{id}/chung-tu",
+                defaults: new
+                {
+                    controller = "Resident",
+                    action = "InvoicePaymentProof"
+                });
+
+            routes.MapRoute(
                 name: "OwnerConfirmInvoicePayment",
                 url: "owner/thanh-toan/{id}/xac-nhan",
                 defaults: new
@@ -111,6 +120,15 @@ namespace Web
                 defaults: new
                 {
                     controller = "Owner",
+                    action = "InvoicePaymentProof"
+                });
+
+            routes.MapRoute(
+                name: "EmployeeInvoicePaymentProof",
+                url: "nhan-vien/thanh-toan/{id}/chung-tu",
+                defaults: new
+                {
+                    controller = "Employee",
                     action = "InvoicePaymentProof"
                 });
 

@@ -6,7 +6,7 @@ namespace Web.Services.OwnerService
     {
         bool IsOwnerActive(string username);
 
-        OwnerDashboardViewModel GetDashboard(string username);
+        OwnerDashboardViewModel GetDashboard(string username, int month, int year);
 
         string CreateKhuTro(string username, CreateKhuTroViewModel model);
         string CreateDayTro(string username, CreateDayTroViewModel model);
@@ -24,5 +24,6 @@ namespace Web.Services.OwnerService
         string GenerateMonthlyInvoice(string username, GenerateInvoiceViewModel model);
         string ConfirmInvoicePayment(string username, long paymentId);
         string GetInvoicePaymentProofFileName(string username, long paymentId);
+        string SetContractReminderEnabled(string username, bool enabled);
     }
 }

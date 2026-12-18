@@ -10,7 +10,12 @@ namespace Web.Repositories.OwnerRepository
 
         TaiKhoan GetOwnerAccount(string username);
 
-        OwnerDashboardViewModel GetDashboard(long ownerId, long accountId, string ownerName);
+        OwnerDashboardViewModel GetDashboard(
+            long ownerId,
+            long accountId,
+            string ownerName,
+            int month,
+            int year);
 
         bool IsKhuTroCodeUsed(long ownerId, string code);
         void CreateKhuTro(KhuTro khuTro);
@@ -62,5 +67,6 @@ namespace Web.Repositories.OwnerRepository
             GenerateInvoiceViewModel model);
         bool ConfirmInvoicePayment(long ownerId, long ownerAccountId, long paymentId);
         string GetInvoicePaymentProofFileName(long ownerId, long paymentId);
+        bool SetContractReminderEnabled(long ownerId, bool enabled);
     }
 }

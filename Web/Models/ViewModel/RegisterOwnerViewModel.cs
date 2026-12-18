@@ -91,6 +91,9 @@ namespace Web.Models.ViewModel
         public OwnerDashboardViewModel()
         {
             ThanhToanChoXacNhan = new List<PendingInvoicePaymentViewModel>();
+            LichSuHoaDon = new List<InvoiceHistoryViewModel>();
+            LichSuHopDong = new List<ContractAuditViewModel>();
+            InvoiceYears = new List<int>();
         }
 
         public string HoTenChuTro { get; set; }
@@ -114,6 +117,12 @@ namespace Web.Models.ViewModel
         public int SoThongBaoChuaDoc { get; set; }
         public IList<ContractBillingViewModel> HopDongTinhTien { get; set; }
         public IList<PendingInvoicePaymentViewModel> ThanhToanChoXacNhan { get; set; }
+        public IList<InvoiceHistoryViewModel> LichSuHoaDon { get; set; }
+        public IList<ContractAuditViewModel> LichSuHopDong { get; set; }
+        public int InvoiceMonth { get; set; }
+        public int InvoiceYear { get; set; }
+        public IList<int> InvoiceYears { get; set; }
+        public bool ContractReminderEnabled { get; set; }
     }
 
     public class ContractBillingViewModel
@@ -132,6 +141,12 @@ namespace Web.Models.ViewModel
         public string LoaiTinhPhi { get; set; }
         public string DonViTinh { get; set; }
         public decimal DonGia { get; set; }
+    }
+
+    public class InvoiceHistoryViewModel
+    {
+        public HoaDon HoaDon { get; set; }
+        public IList<InvoicePaymentHistoryViewModel> LichSuThanhToan { get; set; }
     }
 
     public class GenerateInvoiceViewModel

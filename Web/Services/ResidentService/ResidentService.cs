@@ -13,11 +13,11 @@ namespace Web.Services.ResidentService
             _repository = repository;
         }
 
-        public ResidentDashboardViewModel GetDashboard(string username)
+        public ResidentDashboardViewModel GetDashboard(string username, int month, int year)
         {
             return string.IsNullOrWhiteSpace(username)
                 ? null
-                : _repository.GetDashboard(username.Trim());
+                : _repository.GetDashboard(username.Trim(), month, year);
         }
 
         public string CreateRepairRequest(string username, CreateRepairRequestViewModel model)
@@ -79,6 +79,13 @@ namespace Web.Services.ResidentService
                 username.Trim(),
                 invoiceId,
                 proofFileName);
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            return string.IsNullOrWhiteSpace(username) || paymentId <= 0
+                ? null
+                : _repository.GetInvoicePaymentProofFileName(username.Trim(), paymentId);
         }
     }
 }
