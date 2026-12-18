@@ -253,7 +253,8 @@
                         }
                         else
                         {
-                            foreach (var contract in Model.HopDong.Where(x => x.TrangThai == "DangHieuLuc"))
+                            <div class="rc-contract-list">
+                            @foreach (var contract in Model.HopDong.Where(x => x.TrangThai == "DangHieuLuc"))
                             {
                                 <article class="rc-contract-members">
                                     <div class="rc-contract-members-heading"><div><strong>Phòng @contract.Phong.MaPhong</strong><span>@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · @contract.HopDongThanhVien.Count(x => x.TrangThai)/@contract.Phong.SoNguoiToiDa người</span></div><button class="btn rc-btn-secondary" type="button" data-toggle="modal" data-target="#addMemberModal" data-contract-id="@contract.Id" data-room-name="@contract.Phong.MaPhong">＋ Thêm thành viên</button></div>
@@ -275,6 +276,7 @@
                                     </div>
                                 </article>
                             }
+                            </div>
                         }
                     </section>
                 </section>
@@ -377,50 +379,70 @@
                     }
                     else
                     {
-                        foreach (var billingContract in Model.HopDongTinhTien)
+                        <div class="rc-billing-toolbar">
+                            <label class="rc-billing-search">
+                                <span>Tìm theo cư dân, phòng hoặc khu trọ</span>
+                                <input class="form-control" type="search" data-billing-search placeholder="Nhập tên cư dân, mã phòng..." autocomplete="off" />
+                            </label>
+                            <span class="rc-billing-result-count"><strong data-billing-results aria-live="polite">@Model.HopDongTinhTien.Count cư dân</strong><small>Mở từng hồ sơ để lập hóa đơn</small></span>
+                        </div>
+                        <div class="rc-billing-list">
+                        @foreach (var billingContract in Model.HopDongTinhTien)
                         {
                             var contract = billingContract.HopDong;
                             <section class="rc-surface rc-billing-card">
-                                <div class="rc-section-heading"><div><span class="rc-eyebrow">PHÒNG @contract.Phong.MaPhong</span><h2>@contract.CuDan.HoTen</h2><p>@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Hợp đồng @contract.MaHopDong</p></div></div>
-                                @using (Html.BeginRouteForm("OwnerGenerateMonthlyInvoice", new { }, FormMethod.Post, new { @class = "rc-modal-form rc-billing-form" }))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="HopDongId" value="@contract.Id" />
-                                    <div class="rc-modal-form-row">
-                                        <div><label>Tháng</label><input name="Thang" class="form-control" type="number" min="1" max="12" value="@DateTime.Today.Month" required /></div>
-                                        <div><label>Năm</label><input name="Nam" class="form-control" type="number" min="2020" max="@DateTime.Today.Year" value="@DateTime.Today.Year" required /></div>
-                                    </div>
-                                    <div class="rc-modal-form-row">
-                                        <div><label>Chỉ số điện cuối kỳ</label><input name="ChiSoDienCuoi" class="form-control" type="number" min="@billingContract.ChiSoDienHienTai" step="0.001" value="@billingContract.ChiSoDienHienTai" required /></div>
-                                        <div><label>Chỉ số nước cuối kỳ</label><input name="ChiSoNuocCuoi" class="form-control" type="number" min="@billingContract.ChiSoNuocHienTai" step="0.001" value="@billingContract.ChiSoNuocHienTai" required /></div>
-                                    </div>
-                                    <label>Số xe trong kỳ</label><input name="SoXe" class="form-control" type="number" min="0" max="100" value="@contract.SoXeBanDau" required />
-                                    if (billingContract.DichVu.Any(x =>
-                                        x.LoaiTinhPhi == "TheoSoLuong" ||
-                                        x.LoaiTinhPhi == "TuNhap" ||
-                                        (x.LoaiTinhPhi == "TheoChiSo" &&
-                                         x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
-                                    {
-                                        <h3 class="rc-billing-service-title">Số lượng dịch vụ tùy chỉnh</h3>
-                                        var customIndex = 0;
-                                        foreach (var service in billingContract.DichVu.Where(x =>
-                                            x.LoaiTinhPhi == "TheoSoLuong" ||
-                                            x.LoaiTinhPhi == "TuNhap" ||
-                                            (x.LoaiTinhPhi == "TheoChiSo" &&
-                                             x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
+                                <details class="rc-billing-details">
+                                    <summary class="rc-billing-summary">
+                                        <span class="rc-billing-summary-copy">
+                                            <span class="rc-eyebrow">PHÒNG @contract.Phong.MaPhong</span>
+                                            <strong>@contract.CuDan.HoTen</strong>
+                                            <span>@contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Hợp đồng @contract.MaHopDong</span>
+                                        </span>
+                                        <span class="rc-billing-open">Nhập chỉ số & tạo hóa đơn</span>
+                                    </summary>
+                                    <div class="rc-billing-details-body">
+                                        @using (Html.BeginRouteForm("OwnerGenerateMonthlyInvoice", new { }, FormMethod.Post, new { @class = "rc-modal-form rc-billing-form" }))
                                         {
-                                            <div class="rc-modal-form-row rc-billing-service-row">
-                                                <div><label>@service.TenDichVu · @service.DonGia.ToString("N0") ₫/@service.DonViTinh</label><input name="SoLuongDichVu[@customIndex].SoLuong" class="form-control" type="number" min="0" step="0.001" value="1" required /></div>
-                                                <input type="hidden" name="SoLuongDichVu[@customIndex].DichVuId" value="@service.DichVuId" />
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="HopDongId" value="@contract.Id" />
+                                            <div class="rc-modal-form-row">
+                                                <div><label>Tháng</label><input name="Thang" class="form-control" type="number" min="1" max="12" value="@DateTime.Today.Month" required /></div>
+                                                <div><label>Năm</label><input name="Nam" class="form-control" type="number" min="2020" max="@DateTime.Today.Year" value="@DateTime.Today.Year" required /></div>
                                             </div>
-                                            customIndex++;
+                                            <div class="rc-modal-form-row">
+                                                <div><label>Chỉ số điện cuối kỳ</label><input name="ChiSoDienCuoi" class="form-control" type="number" min="@billingContract.ChiSoDienHienTai" step="0.001" value="@billingContract.ChiSoDienHienTai" required /></div>
+                                                <div><label>Chỉ số nước cuối kỳ</label><input name="ChiSoNuocCuoi" class="form-control" type="number" min="@billingContract.ChiSoNuocHienTai" step="0.001" value="@billingContract.ChiSoNuocHienTai" required /></div>
+                                            </div>
+                                            <label>Số xe trong kỳ</label><input name="SoXe" class="form-control" type="number" min="0" max="100" value="@contract.SoXeBanDau" required />
+                                            if (billingContract.DichVu.Any(x =>
+                                                x.LoaiTinhPhi == "TheoSoLuong" ||
+                                                x.LoaiTinhPhi == "TuNhap" ||
+                                                (x.LoaiTinhPhi == "TheoChiSo" &&
+                                                 x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
+                                            {
+                                                <h3 class="rc-billing-service-title">Số lượng dịch vụ tùy chỉnh</h3>
+                                                var customIndex = 0;
+                                                foreach (var service in billingContract.DichVu.Where(x =>
+                                                    x.LoaiTinhPhi == "TheoSoLuong" ||
+                                                    x.LoaiTinhPhi == "TuNhap" ||
+                                                    (x.LoaiTinhPhi == "TheoChiSo" &&
+                                                     x.MaDichVu != "DIEN" && x.MaDichVu != "NUOC")))
+                                                {
+                                                    <div class="rc-modal-form-row rc-billing-service-row">
+                                                        <div><label>@service.TenDichVu · @service.DonGia.ToString("N0") ₫/@service.DonViTinh</label><input name="SoLuongDichVu[@customIndex].SoLuong" class="form-control" type="number" min="0" step="0.001" value="1" required /></div>
+                                                        <input type="hidden" name="SoLuongDichVu[@customIndex].DichVuId" value="@service.DichVuId" />
+                                                    </div>
+                                                    customIndex++;
+                                                }
+                                            }
+                                            <p class="rc-form-hint">Tiền điện/nước tính theo chênh lệch chỉ số, phí theo xe/người tính theo số lượng thực tế và giá lưu tại thời điểm lập hóa đơn. Mỗi phòng chỉ lập một hóa đơn cho mỗi tháng.</p>
+                                            <div class="rc-modal-actions"><button class="btn rc-btn-primary" type="submit" onclick="return confirm('Lập hóa đơn tháng này và gửi thông báo cho cư dân?');">Lập hóa đơn & thông báo</button></div>
                                         }
-                                    }
-                                    <p class="rc-form-hint">Tiền điện/nước tính theo chênh lệch chỉ số, phí theo xe/người tính theo số lượng thực tế và giá lưu tại thời điểm lập hóa đơn. Mỗi phòng chỉ lập một hóa đơn cho mỗi tháng.</p>
-                                    <div class="rc-modal-actions"><button class="btn rc-btn-primary" type="submit" onclick="return confirm('Lập hóa đơn tháng này và gửi thông báo cho cư dân?');">Lập hóa đơn & thông báo</button></div>
-                                }
+                                    </div>
+                                </details>
                             </section>
                         }
+                        </div>
                     }
                 </section>
 
@@ -713,6 +735,7 @@
     <script src="@Url.Content("~/Scripts/jquery-3.4.1.min.js")"></script>
     <script src="@Url.Content("~/Scripts/bootstrap.min.js")"></script>
     <script src="@Url.Content("~/Scripts/roomcare-loading.js")"></script>
+    <script src="@Url.Content("~/Scripts/roomcare-pagination.js")"></script>
     <script>
         (function ($) {
             var $sidebar = $("#ownerSidebar");

@@ -385,6 +385,7 @@
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\roomcare-member-dashboard.js" />
     <Content Include="Scripts\roomcare-loading.js" />
+    <Content Include="Scripts\roomcare-pagination.js" />
     <EntityDeploy Include="Models\QuanLyPhongTroEntities.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>QuanLyPhongTroEntities.Designer.cs</LastGenOutput>
