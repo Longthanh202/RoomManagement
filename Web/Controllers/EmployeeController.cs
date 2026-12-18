@@ -1,5 +1,6 @@
 using System.Web.Mvc;
 using System.Web.Security;
+using Web.Helpers;
 using Web.Models.ViewModel;
 using Web.Services.EmployeeService;
 using Web.Services.TaiKhoanService;
@@ -61,7 +62,7 @@ namespace Web.Controllers
             }
             else
             {
-                TempData["Success"] = "Đã cập nhật tiến độ sửa chữa.";
+                TempData["Success"] = MessageCatalog.Get("02018");
             }
 
             return RedirectToAction("Index");
@@ -89,7 +90,7 @@ namespace Web.Controllers
             }
             else
             {
-                TempData["Success"] = "Đã cập nhật đăng ký khách.";
+                TempData["Success"] = MessageCatalog.Get("02019");
             }
 
             return RedirectToAction("Index");

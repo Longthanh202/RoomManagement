@@ -173,6 +173,7 @@
     </Compile>
     <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\DecimalModelBinder.cs" />
+    <Compile Include="Helpers\MessageCatalog.cs" />
     <Compile Include="Models\BangGiaDichVu.cs">
       <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
@@ -383,6 +384,7 @@
     <Content Include="Scripts\bootstrap.js" />
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\roomcare-member-dashboard.js" />
+    <Content Include="Scripts\roomcare-loading.js" />
     <EntityDeploy Include="Models\QuanLyPhongTroEntities.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>QuanLyPhongTroEntities.Designer.cs</LastGenOutput>

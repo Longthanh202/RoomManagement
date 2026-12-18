@@ -1,5 +1,6 @@
 using System.Web.Mvc;
 using System.Web.Security;
+using Web.Helpers;
 using Web.Models.ViewModel;
 using Web.Services.TaiKhoanService;
 
@@ -43,7 +44,7 @@ namespace Web.Controllers
                 return View(model);
             }
 
-            TempData["Success"] = "Đăng ký tài khoản chủ trọ thành công!";
+            TempData["Success"] = MessageCatalog.Get("02001");
             return RedirectToAction("Login");
         }
 
@@ -76,7 +77,7 @@ namespace Web.Controllers
 
             if (account == null)
             {
-                ModelState.AddModelError("", "Tên đăng nhập hoặc mật khẩu không chính xác.");
+                ModelState.AddModelError("", MessageCatalog.Get("05016"));
                 return View(model);
             }
 
@@ -197,7 +198,7 @@ namespace Web.Controllers
                 return View(model);
             }
 
-            TempData["Success"] = "Đã hoàn thiện hồ sơ chủ trọ.";
+            TempData["Success"] = MessageCatalog.Get("02002");
             return RedirectToAction("Index", "Owner");
         }
 
@@ -229,7 +230,7 @@ namespace Web.Controllers
 
             if (!_taiKhoanService.MarkNotificationRead(User.Identity.Name, id))
             {
-                TempData["Error"] = "Không tìm thấy thông báo trong tài khoản này.";
+                TempData["Error"] = MessageCatalog.Get("05015");
             }
 
             if (portal.LoaiTaiKhoan == "NhanVien")
@@ -328,7 +329,7 @@ namespace Web.Controllers
 
             if (!result)
             {
-                ModelState.AddModelError("", "Mật khẩu hiện tại không chính xác.");
+                ModelState.AddModelError("", MessageCatalog.Get("05017"));
                 return View(model);
             }
 
