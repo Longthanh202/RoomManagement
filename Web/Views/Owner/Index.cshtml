@@ -373,6 +373,48 @@
 
                 <section class="rc-workspace-panel" id="panel-billing">
                     <div class="rc-page-heading"><div><span class="rc-eyebrow">THU TIỀN</span><h1>Lập hóa đơn tháng</h1><p>Chốt chỉ số, cập nhật số lượng dịch vụ theo thực tế và gửi thông báo cho cư dân.</p></div></div>
+                    <section class="rc-surface rc-payment-review">
+                        <div class="rc-section-heading">
+                            <div><span class="rc-eyebrow">ĐỐI SOÁT</span><h2>Chứng từ chờ xác nhận</h2><p>Cư dân đã gửi ảnh chuyển khoản; chỉ xác nhận sau khi đã kiểm tra tiền vào tài khoản.</p></div>
+                            <span class="rc-status-pill @(Model.ThanhToanChoXacNhan.Count > 0 ? "is-pending" : "is-active")">@Model.ThanhToanChoXacNhan.Count đang chờ</span>
+                        </div>
+                        @if (Model.ThanhToanChoXacNhan.Count == 0)
+                        {
+                            <div class="rc-empty-state"><strong>Chưa có chứng từ cần xử lý</strong><span>Các yêu cầu thanh toán mới sẽ xuất hiện tại đây.</span></div>
+                        }
+                        else
+                        {
+                            <div class="rc-pending-payment-list">
+                                @foreach (var payment in Model.ThanhToanChoXacNhan)
+                                {
+                                    <article class="rc-pending-payment-card">
+                                        <div class="rc-pending-payment-info">
+                                            <strong>@payment.MaHoaDon · Phòng @payment.MaPhong</strong>
+                                            <span>Cư dân: @payment.TenCuDan · Người gửi: @payment.NguoiChuyenTien</span>
+                                            <span>Số tiền trên chứng từ: @payment.SoTien.ToString("N0") ₫ · @payment.NgayTao.ToString("dd/MM/yyyy HH:mm")</span>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(payment.ProofFileName))
+                                        {
+                                            <a class="rc-payment-proof-link" href="@Url.RouteUrl("OwnerInvoicePaymentProof", new { id = payment.ThanhToanId })" target="_blank" rel="noopener">Mở ảnh chứng từ</a>
+                                            <img class="rc-payment-proof-image" src="@Url.RouteUrl("OwnerInvoicePaymentProof", new { id = payment.ThanhToanId })" alt="Chứng từ thanh toán @payment.MaHoaDon" loading="lazy" />
+                                        }
+                                        else
+                                        {
+                                            <p class="rc-payment-proof-pending">Không tìm thấy ảnh chứng từ hợp lệ.</p>
+                                        }
+                                        @if (!string.IsNullOrWhiteSpace(payment.ProofFileName))
+                                        {
+                                            using (Html.BeginRouteForm("OwnerConfirmInvoicePayment", new { id = payment.ThanhToanId }, FormMethod.Post, new { @class = "rc-payment-confirm-form", onsubmit = "return confirm('Xác nhận đã nhận đủ khoản tiền này?');" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <button class="btn rc-btn-primary" type="submit">Xác nhận đã nhận tiền</button>
+                                            }
+                                        }
+                                    </article>
+                                }
+                            </div>
+                        }
+                    </section>
                     @if (Model.HopDongTinhTien.Count == 0)
                     {
                         <section class="rc-surface"><div class="rc-empty-state"><strong>Chưa có hợp đồng đang hiệu lực</strong><span>Hợp đồng cần được duyệt trước khi lập hóa đơn.</span></div></section>

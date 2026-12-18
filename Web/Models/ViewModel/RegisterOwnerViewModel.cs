@@ -88,6 +88,11 @@ namespace Web.Models.ViewModel
 
     public class OwnerDashboardViewModel
     {
+        public OwnerDashboardViewModel()
+        {
+            ThanhToanChoXacNhan = new List<PendingInvoicePaymentViewModel>();
+        }
+
         public string HoTenChuTro { get; set; }
         public int SoKhuTro { get; set; }
         public int SoPhong { get; set; }
@@ -108,6 +113,7 @@ namespace Web.Models.ViewModel
         public IList<NguoiNhanThongBao> ThongBao { get; set; }
         public int SoThongBaoChuaDoc { get; set; }
         public IList<ContractBillingViewModel> HopDongTinhTien { get; set; }
+        public IList<PendingInvoicePaymentViewModel> ThanhToanChoXacNhan { get; set; }
     }
 
     public class ContractBillingViewModel

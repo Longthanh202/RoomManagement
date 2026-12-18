@@ -149,6 +149,7 @@
             { selector: ".rc-member-service-grid" },
             { selector: ".rc-contract-list" },
             { selector: ".rc-billing-list" },
+            { selector: ".rc-pending-payment-list" },
             { selector: ".rc-table-wrap", itemSelector: "tbody > tr" },
             { selector: ".rc-member-table-wrap", itemSelector: "tbody > tr" }
         ];

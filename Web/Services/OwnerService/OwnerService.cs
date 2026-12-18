@@ -615,6 +615,28 @@ namespace Web.Services.OwnerService
             }
         }
 
+        public string ConfirmInvoicePayment(string username, long paymentId)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            var account = _repository.GetOwnerAccount(username);
+            if (owner == null || account == null)
+            {
+                return "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.";
+            }
+
+            return _repository.ConfirmInvoicePayment(owner.Id, account.Id, paymentId)
+                ? null
+                : MessageCatalog.Get("05022");
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            return owner == null
+                ? null
+                : _repository.GetInvoicePaymentProofFileName(owner.Id, paymentId);
+        }
+
         private static string Clean(string value)
         {
             return string.IsNullOrWhiteSpace(value) ? null : value.Trim();

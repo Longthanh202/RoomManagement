@@ -7,5 +7,6 @@ namespace Web.Repositories.ResidentRepository
         ResidentDashboardViewModel GetDashboard(string username);
         bool CreateRepairRequest(string username, CreateRepairRequestViewModel model);
         bool RegisterGuest(string username, RegisterGuestViewModel model);
+        string SubmitInvoicePaymentProof(string username, long invoiceId, string proofFileName);
     }
 }

@@ -175,8 +175,16 @@
                             @foreach (var bill in Model.HoaDon)
                             {
                                 var invoice = bill.HoaDon;
+                                var isPaid = invoice.ConNo.GetValueOrDefault() <= 0;
+                                var paymentStatus = isPaid
+                                    ? "Đã thanh toán"
+                                    : bill.PaymentProofPending
+                                        ? "Chờ chủ trọ xác nhận"
+                                        : invoice.DaThanhToan > 0
+                                            ? "Thanh toán một phần"
+                                            : "Chưa thanh toán";
                                 <article class="rc-member-record">
-                                    <div class="rc-member-record-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · lập ngày @invoice.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(invoice.ConNo.GetValueOrDefault() > 0 ? "is-pending" : "is-active")">@(string.IsNullOrWhiteSpace(invoice.TrangThai) ? "Chưa cập nhật" : invoice.TrangThai)</span></div>
+                                    <div class="rc-member-record-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · lập ngày @invoice.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(isPaid ? "is-active" : "is-pending")">@paymentStatus</span></div>
                                     <div class="rc-member-amount-row"><span>Tổng thanh toán</span><strong>@invoice.TongThanhToan.ToString("N0") ₫</strong></div>
                                     <div class="rc-member-amount-row"><span>Đã thanh toán</span><span>@invoice.DaThanhToan.ToString("N0") ₫</span></div>
                                     <div class="rc-member-amount-row"><span>Còn nợ · hạn @invoice.HanThanhToan.ToString("dd/MM/yyyy")</span><strong>@invoice.ConNo.GetValueOrDefault().ToString("N0") ₫</strong></div>
@@ -195,19 +203,31 @@
                                     {
                                         <div class="rc-invoice-qr">
                                             <img src="@bill.PaymentQrUrl" alt="Mã QR thanh toán hóa đơn @invoice.MaHoaDon" loading="lazy" />
-                                            <div><strong>Quét mã QR để chuyển khoản</strong><span>Ngân hàng @Model.PaymentQrBankCode · @Model.PaymentQrAccountName</span><small>Nội dung chuyển khoản: @invoice.MaHoaDon</small></div>
+                                            <div><strong>Quét mã QR để chuyển khoản</strong><span>@bill.PaymentQrBankName (@bill.PaymentQrBankCode) · @bill.PaymentQrAccountName</span><small>Số tài khoản: @bill.PaymentQrAccountNumber</small><small>Nội dung chuyển khoản: @invoice.MaHoaDon</small></div>
                                         </div>
+                                    }
+                                    @if (!isPaid && bill.PaymentProofPending)
+                                    {
+                                        <p class="rc-payment-proof-pending">Đã gửi ảnh chuyển khoản. Hóa đơn sẽ được cập nhật sau khi chủ trọ xác nhận.</p>
+                                    }
+                                    else if (!isPaid && !string.IsNullOrWhiteSpace(bill.PaymentQrUrl))
+                                    {
+                                        using (Html.BeginRouteForm("ResidentSubmitInvoicePaymentProof", new { id = invoice.Id }, FormMethod.Post, new { @class = "rc-payment-proof-form", enctype = "multipart/form-data" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <label for="payment-proof-@invoice.Id">Ảnh xác nhận chuyển khoản (JPG/PNG, tối đa 2 MB)</label>
+                                            <input id="payment-proof-@invoice.Id" name="proof" type="file" accept="image/jpeg,image/png" required />
+                                            <button class="btn rc-btn-primary" type="submit">Tôi đã chuyển khoản</button>
+                                        }
+                                    }
+                                    else if (!isPaid)
+                                    {
+                                        <p class="rc-payment-proof-pending">Chủ trọ chưa cấu hình tài khoản ngân hàng đang hoạt động cho hóa đơn này.</p>
                                     }
                                 </article>
                             }
                         </div>
-                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản; hóa đơn chỉ được cập nhật sau khi chủ trọ xác nhận đã nhận tiền.</p>
-                        if (string.IsNullOrWhiteSpace(Model.PaymentQrBankCode) ||
-                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountNumber) ||
-                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountName))
-                        {
-                            <p class="rc-form-hint">Chủ trọ chưa cấu hình thông tin VietQR.</p>
-                        }
+                        <p class="rc-form-hint">Hóa đơn chỉ được cập nhật là đã thanh toán sau khi chủ trọ kiểm tra và xác nhận chứng từ.</p>
                     }
                 </section>
 

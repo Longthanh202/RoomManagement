@@ -29,9 +29,6 @@ namespace Web.Models.ViewModel
         public IList<HopDong> HopDong { get; set; }
         public IList<LichSuCuTru> LichSuCuTru { get; set; }
         public IList<ResidentInvoiceViewModel> HoaDon { get; set; }
-        public string PaymentQrBankCode { get; set; }
-        public string PaymentQrAccountNumber { get; set; }
-        public string PaymentQrAccountName { get; set; }
         public IList<ResidentServicePriceViewModel> DichVuGia { get; set; }
         public IList<YeuCauSuaChua> YeuCauSuaChua { get; set; }
         public IList<DangKyKhach> DangKyKhach { get; set; }
@@ -42,6 +39,23 @@ namespace Web.Models.ViewModel
     {
         public HoaDon HoaDon { get; set; }
         public string PaymentQrUrl { get; set; }
+        public string PaymentQrBankName { get; set; }
+        public string PaymentQrBankCode { get; set; }
+        public string PaymentQrAccountNumber { get; set; }
+        public string PaymentQrAccountName { get; set; }
+        public bool PaymentProofPending { get; set; }
+    }
+
+    public class PendingInvoicePaymentViewModel
+    {
+        public long ThanhToanId { get; set; }
+        public string MaHoaDon { get; set; }
+        public string MaPhong { get; set; }
+        public string TenCuDan { get; set; }
+        public string NguoiChuyenTien { get; set; }
+        public decimal SoTien { get; set; }
+        public DateTime NgayTao { get; set; }
+        public string ProofFileName { get; set; }
     }
 
     public class ResidentServicePriceViewModel

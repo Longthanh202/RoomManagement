@@ -1,3 +1,5 @@
+using System.IO;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
 using Web.Helpers;
@@ -91,6 +93,46 @@ namespace Web.Controllers
             else
             {
                 TempData["Success"] = MessageCatalog.Get("02017");
+            }
+
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SubmitInvoicePaymentProof(long id, HttpPostedFileBase proof)
+        {
+            var passwordRedirect = GetPasswordChangeRedirect();
+            if (passwordRedirect != null)
+            {
+                return passwordRedirect;
+            }
+
+            string proofFileName;
+            string errorCode;
+            var proofDirectory = Server.MapPath("~/App_Data/PaymentProofs");
+            if (!PaymentProofStorage.TrySave(
+                proof,
+                proofDirectory,
+                out proofFileName,
+                out errorCode))
+            {
+                TempData["Error"] = MessageCatalog.Get(errorCode);
+                return RedirectToAction("Index");
+            }
+
+            string error = _residentService.SubmitInvoicePaymentProof(
+                User.Identity.Name,
+                id,
+                proofFileName);
+            if (error != null)
+            {
+                System.IO.File.Delete(Path.Combine(proofDirectory, proofFileName));
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Success"] = MessageCatalog.Get("02020");
             }
 
             return RedirectToAction("Index");

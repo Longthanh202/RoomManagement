@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
+using Web.Helpers;
 using Web.Models;
 using Web.Models.ViewModel;
 
@@ -111,6 +112,7 @@ namespace Web.Repositories.OwnerRepository
                     .OrderByDescending(x => x.ThongBao.NgayTao)
                     .Take(20)
                     .ToList(),
+                ThanhToanChoXacNhan = GetPendingInvoicePayments(ownerId),
                 SoThongBaoChuaDoc = _db.NguoiNhanThongBao.Count(x =>
                     x.TaiKhoanId == accountId && !x.DaDoc),
                 DayTroOptions = _db.DayTro
@@ -909,6 +911,149 @@ namespace Web.Repositories.OwnerRepository
                 transaction.Commit();
                 return null;
             }
+        }
+
+        public bool ConfirmInvoicePayment(long ownerId, long ownerAccountId, long paymentId)
+        {
+            using (var transaction = _db.Database.BeginTransaction(IsolationLevel.Serializable))
+            {
+                var payment = _db.ThanhToan
+                    .Include("TaiKhoan.CuDan")
+                    .Include("PhanBoThanhToan.HoaDon.HopDong.Phong.Tang.DayTro.KhuTro")
+                    .FirstOrDefault(x =>
+                        x.Id == paymentId &&
+                        x.TrangThai == "ChoXacNhan" &&
+                        x.PhanBoThanhToan.Any(candidate =>
+                            candidate.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId));
+                string proofFileName;
+                if (payment == null ||
+                    !PaymentProofStorage.TryGetFileName(payment.GhiChu, out proofFileName))
+                {
+                    return false;
+                }
+
+                var allocations = payment.PhanBoThanhToan
+                    .Where(x =>
+                        x.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId)
+                    .ToList();
+                if (allocations.Count != 1 || payment.PhanBoThanhToan.Count != 1)
+                {
+                    return false;
+                }
+
+                var allocation = allocations[0];
+                var invoice = allocation.HoaDon;
+                var outstanding = invoice.TongThanhToan - invoice.DaThanhToan;
+                var amountToApply = Math.Min(allocation.SoTienPhanBo, outstanding);
+                if (amountToApply <= 0)
+                {
+                    return false;
+                }
+
+                payment.SoTien = amountToApply;
+                payment.TrangThai = "ThanhCong";
+                payment.NgayThanhToan = DateTime.Now;
+                allocation.SoTienPhanBo = amountToApply;
+                invoice.DaThanhToan += amountToApply;
+                invoice.TrangThai = invoice.DaThanhToan >= invoice.TongThanhToan
+                    ? "DaThanhToan"
+                    : "ThanhToanMotPhan";
+
+                _db.SaveChanges();
+
+                var notification = new ThongBao
+                {
+                    TieuDe = "Chủ trọ đã xác nhận thanh toán",
+                    NoiDung = "Khoản thanh toán cho hóa đơn " + invoice.MaHoaDon +
+                        " đã được xác nhận. Trạng thái hóa đơn: " +
+                        invoice.TrangThai + ".",
+                    LoaiThongBao = "ThanhToan",
+                    KhuTroId = invoice.HopDong.Phong.Tang.DayTro.KhuTroId,
+                    NguoiTao = ownerAccountId,
+                    LoaiDoiTuongThamChieu = "HoaDon",
+                    DoiTuongThamChieuId = invoice.Id,
+                    NgayTao = DateTime.Now
+                };
+                _db.ThongBao.Add(notification);
+                _db.SaveChanges();
+
+                if (payment.TaiKhoanId.HasValue)
+                {
+                    _db.NguoiNhanThongBao.Add(new NguoiNhanThongBao
+                    {
+                        ThongBaoId = notification.Id,
+                        TaiKhoanId = payment.TaiKhoanId.Value,
+                        DaDoc = false
+                    });
+                    _db.SaveChanges();
+                }
+
+                transaction.Commit();
+                return true;
+            }
+        }
+
+        public string GetInvoicePaymentProofFileName(long ownerId, long paymentId)
+        {
+            var payment = _db.ThanhToan
+                .Include("PhanBoThanhToan.HoaDon.Phong.Tang.DayTro.KhuTro")
+                .FirstOrDefault(x =>
+                    x.Id == paymentId &&
+                    x.TrangThai == "ChoXacNhan" &&
+                    x.PhanBoThanhToan.Any(allocation =>
+                        allocation.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId));
+            string fileName;
+            return payment != null &&
+                PaymentProofStorage.TryGetFileName(payment.GhiChu, out fileName)
+                    ? fileName
+                    : null;
+        }
+
+        private IList<PendingInvoicePaymentViewModel> GetPendingInvoicePayments(long ownerId)
+        {
+            var payments = _db.ThanhToan
+                .Include("TaiKhoan.CuDan")
+                .Include("PhanBoThanhToan.HoaDon.Phong.Tang.DayTro.KhuTro")
+                .Include("PhanBoThanhToan.HoaDon.HopDong.CuDan")
+                .Where(x =>
+                    x.TrangThai == "ChoXacNhan" &&
+                    x.PhanBoThanhToan.Any(allocation =>
+                        allocation.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId))
+                .OrderByDescending(x => x.NgayTao)
+                .ToList();
+
+            return payments.Select(payment =>
+            {
+                var allocation = payment.PhanBoThanhToan.FirstOrDefault(x =>
+                    x.HoaDon.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId);
+                if (allocation == null)
+                {
+                    return null;
+                }
+
+                var payer = payment.TaiKhoan == null
+                    ? null
+                    : payment.TaiKhoan.CuDan.FirstOrDefault();
+                string proofFileName;
+                PaymentProofStorage.TryGetFileName(payment.GhiChu, out proofFileName);
+                return new PendingInvoicePaymentViewModel
+                {
+                    ThanhToanId = payment.Id,
+                    MaHoaDon = allocation.HoaDon.MaHoaDon,
+                    MaPhong = allocation.HoaDon.Phong.MaPhong,
+                    TenCuDan = allocation.HoaDon.HopDong.CuDan.HoTen,
+                    NguoiChuyenTien = payer == null
+                        ? payment.TaiKhoan == null
+                            ? "Không rõ"
+                            : payment.TaiKhoan.TenDangNhap
+                        : payer.HoTen,
+                    SoTien = payment.SoTien,
+                    NgayTao = payment.NgayTao,
+                    ProofFileName = proofFileName
+                };
+            })
+            .Where(x => x != null)
+            .ToList();
         }
 
         private IList<ContractBillingViewModel> BuildContractBillingViews(

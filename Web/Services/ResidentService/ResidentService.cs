@@ -59,5 +59,26 @@ namespace Web.Services.ResidentService
                 ? null
                 : "Bạn cần có hợp đồng cư trú đang hiệu lực để đăng ký khách.";
         }
+
+        public string SubmitInvoicePaymentProof(
+            string username,
+            long invoiceId,
+            string proofFileName)
+        {
+            if (string.IsNullOrWhiteSpace(username))
+            {
+                return "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.";
+            }
+
+            if (invoiceId <= 0)
+            {
+                return "Không tìm thấy hóa đơn cần thanh toán.";
+            }
+
+            return _repository.SubmitInvoicePaymentProof(
+                username.Trim(),
+                invoiceId,
+                proofFileName);
+        }
     }
 }

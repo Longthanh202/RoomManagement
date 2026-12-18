@@ -60,5 +60,7 @@ namespace Web.Repositories.OwnerRepository
             long ownerId,
             long ownerAccountId,
             GenerateInvoiceViewModel model);
+        bool ConfirmInvoicePayment(long ownerId, long ownerAccountId, long paymentId);
+        string GetInvoicePaymentProofFileName(long ownerId, long paymentId);
     }
 }

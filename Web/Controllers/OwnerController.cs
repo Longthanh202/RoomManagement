@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
 using Web.Helpers;
@@ -157,6 +159,69 @@ namespace Web.Controllers
             }
 
             return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ConfirmInvoicePayment(long id)
+        {
+            if (!_ownerService.IsOwnerActive(User.Identity.Name))
+            {
+                FormsAuthentication.SignOut();
+                return RedirectToAction("Login", "Account");
+            }
+
+            var proofFileName = _ownerService.GetInvoicePaymentProofFileName(
+                User.Identity.Name,
+                id);
+            var proofContentType = PaymentProofStorage.GetContentType(proofFileName);
+            var proofPath = proofContentType == null
+                ? null
+                : Path.Combine(
+                    Server.MapPath("~/App_Data/PaymentProofs"),
+                    proofFileName);
+            if (proofPath == null || !System.IO.File.Exists(proofPath))
+            {
+                TempData["Error"] = MessageCatalog.Get("05021");
+                return RedirectToAction("Index");
+            }
+
+            return Create(
+                () => _ownerService.ConfirmInvoicePayment(User.Identity.Name, id),
+                "05022",
+                "02021");
+        }
+
+        [HttpGet]
+        public ActionResult InvoicePaymentProof(long id)
+        {
+            if (!_ownerService.IsOwnerActive(User.Identity.Name))
+            {
+                FormsAuthentication.SignOut();
+                return RedirectToAction("Login", "Account");
+            }
+
+            var fileName = _ownerService.GetInvoicePaymentProofFileName(
+                User.Identity.Name,
+                id);
+            var contentType = PaymentProofStorage.GetContentType(fileName);
+            if (contentType == null)
+            {
+                return HttpNotFound();
+            }
+
+            var path = Path.Combine(
+                Server.MapPath("~/App_Data/PaymentProofs"),
+                fileName);
+            if (!System.IO.File.Exists(path))
+            {
+                return HttpNotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Cache.SetCacheability(HttpCacheability.Private);
+            Response.Cache.SetNoStore();
+            return File(path, contentType);
         }
 
         private ActionResult Create(Func<string> operation, string invalidModelMessageCode, string successMessageCode)
