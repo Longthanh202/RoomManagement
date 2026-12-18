@@ -173,6 +173,7 @@
     </Compile>
     <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\DecimalModelBinder.cs" />
+    <Compile Include="Helpers\MessageCatalog.cs" />
     <Compile Include="Models\BangGiaDichVu.cs">
       <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>

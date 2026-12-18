@@ -1,6 +1,7 @@
 using System;
 using System.Web.Mvc;
 using System.Web.Security;
+using Web.Helpers;
 using Web.Models.ViewModel;
 using Web.Services.OwnerService;
 
@@ -34,8 +35,8 @@ namespace Web.Controllers
         public ActionResult CreateKhuTro(CreateKhuTroViewModel model)
         {
             return Create(() => _ownerService.CreateKhuTro(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin khu trọ.",
-                "Đã tạo khu trọ.");
+                "05001",
+                "02003");
         }
 
         [HttpPost]
@@ -43,8 +44,8 @@ namespace Web.Controllers
         public ActionResult CreateDayTro(CreateDayTroViewModel model)
         {
             return Create(() => _ownerService.CreateDayTro(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin dãy trọ.",
-                "Đã tạo dãy trọ.");
+                "05002",
+                "02004");
         }
 
         [HttpPost]
@@ -52,8 +53,8 @@ namespace Web.Controllers
         public ActionResult CreateFloor(CreateFloorViewModel model)
         {
             return Create(() => _ownerService.CreateFloor(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại số tầng.",
-                "Đã tạo tầng.");
+                "05003",
+                "02005");
         }
 
         [HttpPost]
@@ -61,8 +62,8 @@ namespace Web.Controllers
         public ActionResult CreateRoom(CreateRoomViewModel model)
         {
             return Create(() => _ownerService.CreateRoom(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin phòng.",
-                "Đã tạo phòng.");
+                "05004",
+                "02006");
         }
 
         [HttpPost]
@@ -70,8 +71,8 @@ namespace Web.Controllers
         public ActionResult CreateEmployee(CreateEmployeeViewModel model)
         {
             return Create(() => _ownerService.CreateEmployee(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin nhân viên.",
-                "Đã tạo tài khoản nhân viên.");
+                "05005",
+                "02007");
         }
 
         [HttpPost]
@@ -79,8 +80,8 @@ namespace Web.Controllers
         public ActionResult CreateResident(CreateResidentViewModel model)
         {
             return Create(() => _ownerService.CreateResident(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin cư dân.",
-                "Đã tạo tài khoản cư dân và hợp đồng ở trạng thái chờ duyệt.");
+                "05006",
+                "02008");
         }
 
         [HttpPost]
@@ -88,8 +89,8 @@ namespace Web.Controllers
         public ActionResult AssignEmployee(AssignEmployeeViewModel model)
         {
             return Create(() => _ownerService.AssignEmployee(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin phân công.",
-                "Đã phân công nhân viên.");
+                "05007",
+                "02009");
         }
 
         [HttpPost]
@@ -97,8 +98,8 @@ namespace Web.Controllers
         public ActionResult AddRoomMember(AddRoomMemberViewModel model)
         {
             return Create(() => _ownerService.AddRoomMember(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thành viên và hợp đồng.",
-                "Đã thêm thành viên vào hợp đồng và lịch sử cư trú.");
+                "05008",
+                "02010");
         }
 
         [HttpPost]
@@ -106,8 +107,8 @@ namespace Web.Controllers
         public ActionResult EndRoomMember(EndRoomMemberViewModel model)
         {
             return Create(() => _ownerService.EndRoomMember(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin thành viên.",
-                "Đã cập nhật thành viên và lịch sử cư trú.");
+                "05009",
+                "02011");
         }
 
         [HttpPost]
@@ -115,8 +116,8 @@ namespace Web.Controllers
         public ActionResult UpdateContract(UpdateContractStatusViewModel model)
         {
             return Create(() => _ownerService.UpdateContractStatus(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin hợp đồng.",
-                "Đã cập nhật trạng thái hợp đồng.");
+                "05010",
+                "02012");
         }
 
         [HttpPost]
@@ -124,8 +125,8 @@ namespace Web.Controllers
         public ActionResult CreateService(CreateServiceViewModel model)
         {
             return Create(() => _ownerService.CreateService(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin dịch vụ.",
-                "Đã thêm dịch vụ.");
+                "05011",
+                "02013");
         }
 
         [HttpPost]
@@ -133,8 +134,8 @@ namespace Web.Controllers
         public ActionResult SetServicePrice(SetServicePriceViewModel model)
         {
             return Create(() => _ownerService.SetServicePrice(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại đơn giá dịch vụ.",
-                "Đã cập nhật giá dịch vụ.");
+                "05012",
+                "02014");
         }
 
         [HttpPost]
@@ -142,8 +143,8 @@ namespace Web.Controllers
         public ActionResult GenerateMonthlyInvoice(GenerateInvoiceViewModel model)
         {
             return Create(() => _ownerService.GenerateMonthlyInvoice(User.Identity.Name, model),
-                "Vui lòng kiểm tra lại thông tin lập hóa đơn.",
-                "Đã lập hóa đơn và gửi thông báo cho cư dân.");
+                "05013",
+                "02015");
         }
 
         [HttpPost]
@@ -152,13 +153,13 @@ namespace Web.Controllers
         {
             if (!_ownerService.MarkNotificationRead(User.Identity.Name, id))
             {
-                TempData["Error"] = "Không tìm thấy thông báo trong tài khoản của bạn.";
+                TempData["Error"] = MessageCatalog.Get("05014");
             }
 
             return RedirectToAction("Index");
         }
 
-        private ActionResult Create(Func<string> operation, string invalidModelMessage, string successMessage)
+        private ActionResult Create(Func<string> operation, string invalidModelMessageCode, string successMessageCode)
         {
             if (!_ownerService.IsOwnerActive(User.Identity.Name))
             {
@@ -168,7 +169,7 @@ namespace Web.Controllers
 
             if (!ModelState.IsValid)
             {
-                TempData["Error"] = invalidModelMessage;
+                TempData["Error"] = MessageCatalog.Get(invalidModelMessageCode);
                 return RedirectToAction("Index");
             }
 
@@ -179,7 +180,7 @@ namespace Web.Controllers
                 return RedirectToAction("Index");
             }
 
-            TempData["Success"] = successMessage;
+            TempData["Success"] = MessageCatalog.Get(successMessageCode);
             return RedirectToAction("Index");
         }
     }
