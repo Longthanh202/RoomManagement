@@ -2307,19 +2307,19 @@ body {
     margin-top: 4px;
 }
 
-.rc-member-update-form .btn[aria-busy="true"],
-.rc-inline-form button[aria-busy="true"] {
+button.rc-submit-loading {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
     opacity: .8;
+    cursor: wait;
 }
 
-.rc-member-update-form .btn[aria-busy="true"]::before,
-.rc-inline-form button[aria-busy="true"]::before {
+button.rc-submit-loading::before {
     width: 14px;
     height: 14px;
+    flex: 0 0 14px;
     border: 2px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
@@ -2330,6 +2330,12 @@ body {
 @keyframes rc-loading-spin {
     to {
         transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button.rc-submit-loading::before {
+        animation: none;
     }
 }
 
