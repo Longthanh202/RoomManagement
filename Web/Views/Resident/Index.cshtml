@@ -1,4 +1,5 @@
 @using System.Linq
+@using Web.Helpers
 @model Web.Models.ViewModel.ResidentDashboardViewModel
 @{
     Layout = null;
@@ -128,7 +129,7 @@
                                     occupants.Insert(0, contract.CuDan.HoTen);
                                 }
                                 <article class="rc-member-record">
-                                    <div class="rc-member-record-heading"><div><strong>@contract.MaHopDong · @contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @contract.Phong.MaPhong</strong><span>@contract.NgayBatDau.ToString("dd/MM/yyyy") – @contract.NgayKetThuc.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(isCurrentContract ? "is-active" : "is-inactive")">@(isCurrentContract ? "Đang hiệu lực" : contract.TrangThai)</span></div>
+                                    <div class="rc-member-record-heading"><div><strong>@contract.MaHopDong · @contract.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @contract.Phong.MaPhong</strong><span>@contract.NgayBatDau.ToString("dd/MM/yyyy") – @contract.NgayKetThuc.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(isCurrentContract ? "is-active" : "is-inactive")">@(isCurrentContract ? "Đang hiệu lực" : DisplayLabels.Status(contract.TrangThai))</span></div>
                                     <div class="rc-member-amount-row"><span>Giá thuê</span><strong>@contract.GiaThue.ToString("N0") ₫ / tháng</strong></div>
                                     <div class="rc-member-amount-row"><span>Tiền cọc</span><span>@contract.TienCoc.ToString("N0") ₫</span></div>
                                     <div class="rc-member-amount-row"><span>Chỉ số điện đầu kỳ</span><span>@contract.ChiSoDienDauKy.ToString("0.###") kWh</span></div>
@@ -137,6 +138,18 @@
                                     <p>Thành viên đang ở: @string.Join(", ", occupants)</p>
                                 </article>
                             }
+                        </div>
+                    }
+                    @if (Model.LichSuHopDong.Count > 0)
+                    {
+                        <div class="rc-audit-history">
+                            <h3>Lịch sử hợp đồng</h3>
+                            <div class="rc-payment-history-list">
+                                @foreach (var entry in Model.LichSuHopDong)
+                                {
+                                    <div><span>@entry.ThoiGian.ToString("dd/MM/yyyy HH:mm") · @entry.MaHopDong · @DisplayLabels.Action(entry.HanhDong)</span><strong>@(string.IsNullOrWhiteSpace(entry.DuLieuCu) ? "—" : DisplayLabels.Status(entry.DuLieuCu)) → @DisplayLabels.Status(entry.DuLieuMoi)</strong></div>
+                                }
+                            </div>
                         </div>
                     }
                 </section>
@@ -165,6 +178,13 @@
 
                 <section class="rc-surface rc-member-section rc-workspace-panel" id="panel-bills">
                     <div class="rc-section-heading"><div><span class="rc-eyebrow">CHI PHÍ</span><h2>Hóa đơn của tôi</h2><p>Hóa đơn liên quan đến các hợp đồng cư trú của bạn.</p></div></div>
+                    @using (Html.BeginForm("Index", "Resident", FormMethod.Get, new { @class = "rc-invoice-filter" }))
+                    {
+                        <input type="hidden" name="panel" value="bills" />
+                        <label>Tháng<select name="month" class="form-control"><option value="0" @(Model.InvoiceMonth == 0 ? "selected" : null)>Tất cả</option>@for (var month = 1; month <= 12; month++) { <option value="@month" @(Model.InvoiceMonth == month ? "selected" : null)>@month.ToString("00")</option> }</select></label>
+                        <label>Năm<select name="year" class="form-control"><option value="0" @(Model.InvoiceYear == 0 ? "selected" : null)>Tất cả</option>@foreach (var year in Model.InvoiceYears) { <option value="@year" @(Model.InvoiceYear == year ? "selected" : null)>@year</option> }</select></label>
+                        <button class="btn rc-btn-primary" type="submit">Lọc hóa đơn</button>
+                    }
                     @if (Model.HoaDon.Count == 0)
                     {
                         <div class="rc-empty-state"><strong>Chưa có hóa đơn</strong><span>Hóa đơn mới sẽ được hiển thị tại đây.</span></div>
@@ -175,8 +195,16 @@
                             @foreach (var bill in Model.HoaDon)
                             {
                                 var invoice = bill.HoaDon;
+                                var isPaid = invoice.ConNo.GetValueOrDefault() <= 0;
+                                var paymentStatus = isPaid
+                                    ? "Đã thanh toán"
+                                    : bill.PaymentProofPending
+                                        ? "Chờ chủ trọ xác nhận"
+                                        : invoice.DaThanhToan > 0
+                                            ? "Thanh toán một phần"
+                                            : "Chưa thanh toán";
                                 <article class="rc-member-record">
-                                    <div class="rc-member-record-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · lập ngày @invoice.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(invoice.ConNo.GetValueOrDefault() > 0 ? "is-pending" : "is-active")">@(string.IsNullOrWhiteSpace(invoice.TrangThai) ? "Chưa cập nhật" : invoice.TrangThai)</span></div>
+                                    <div class="rc-member-record-heading"><div><strong>@invoice.MaHoaDon</strong><span>Phòng @invoice.Phong.MaPhong · lập ngày @invoice.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(isPaid ? "is-active" : "is-pending")">@paymentStatus</span></div>
                                     <div class="rc-member-amount-row"><span>Tổng thanh toán</span><strong>@invoice.TongThanhToan.ToString("N0") ₫</strong></div>
                                     <div class="rc-member-amount-row"><span>Đã thanh toán</span><span>@invoice.DaThanhToan.ToString("N0") ₫</span></div>
                                     <div class="rc-member-amount-row"><span>Còn nợ · hạn @invoice.HanThanhToan.ToString("dd/MM/yyyy")</span><strong>@invoice.ConNo.GetValueOrDefault().ToString("N0") ₫</strong></div>
@@ -186,28 +214,49 @@
                                             <summary>Xem chi tiết khoản thu</summary><ul>
                                                 @foreach (var line in invoice.ChiTietHoaDon)
                                                 {
-                                                    <li><span>@line.TenKhoanThu · @line.SoLuong.ToString("N0") @line.DonViTinh@(string.IsNullOrWhiteSpace(line.GhiChu) ? "" : " · " + line.GhiChu)</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li>
+                                                    <li><span>@DisplayLabels.Service(line.DichVu == null ? null : line.DichVu.MaDichVu, line.TenKhoanThu) · @line.SoLuong.ToString("N0") @DisplayLabels.Unit(line.DonViTinh)@(string.IsNullOrWhiteSpace(line.GhiChu) ? "" : " · " + line.GhiChu)</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li>
                                                 }
                                         </ul>
                                         </details>
+                                    }
+                                    @if (bill.LichSuThanhToan.Count > 0)
+                                    {
+                                        <div class="rc-payment-history-list">
+                                            @foreach (var payment in bill.LichSuThanhToan)
+                                            {
+                                                <div><span>@payment.NgayTao.ToString("dd/MM/yyyy HH:mm") · @DisplayLabels.Status(payment.TrangThai)</span><strong>@payment.SoTien.ToString("N0") ₫</strong>@if (payment.CoChungTu) { <a href="@Url.RouteUrl("ResidentInvoicePaymentProof", new { id = payment.ThanhToanId })" target="_blank" rel="noopener">Xem chứng từ</a> }</div>
+                                            }
+                                        </div>
                                     }
                                     @if (!string.IsNullOrWhiteSpace(bill.PaymentQrUrl))
                                     {
                                         <div class="rc-invoice-qr">
                                             <img src="@bill.PaymentQrUrl" alt="Mã QR thanh toán hóa đơn @invoice.MaHoaDon" loading="lazy" />
-                                            <div><strong>Quét mã QR để chuyển khoản</strong><span>Ngân hàng @Model.PaymentQrBankCode · @Model.PaymentQrAccountName</span><small>Nội dung chuyển khoản: @invoice.MaHoaDon</small></div>
+                                            <div><strong>Quét mã QR để chuyển khoản</strong><span>@bill.PaymentQrBankName (@bill.PaymentQrBankCode) · @bill.PaymentQrAccountName</span><small>Số tài khoản: @bill.PaymentQrAccountNumber</small><small>Nội dung chuyển khoản: @invoice.MaHoaDon</small></div>
                                         </div>
+                                    }
+                                    @if (!isPaid && bill.PaymentProofPending)
+                                    {
+                                        <p class="rc-payment-proof-pending">Đã gửi ảnh chuyển khoản. Hóa đơn sẽ được cập nhật sau khi chủ trọ xác nhận.</p>
+                                    }
+                                    else if (!isPaid && !string.IsNullOrWhiteSpace(bill.PaymentQrUrl))
+                                    {
+                                        using (Html.BeginRouteForm("ResidentSubmitInvoicePaymentProof", new { id = invoice.Id }, FormMethod.Post, new { @class = "rc-payment-proof-form", enctype = "multipart/form-data" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <label for="payment-proof-@invoice.Id">Ảnh xác nhận chuyển khoản (JPG/PNG, tối đa 2 MB)</label>
+                                            <input id="payment-proof-@invoice.Id" name="proof" type="file" accept="image/jpeg,image/png" required />
+                                            <button class="btn rc-btn-primary" type="submit">Tôi đã chuyển khoản</button>
+                                        }
+                                    }
+                                    else if (!isPaid)
+                                    {
+                                        <p class="rc-payment-proof-pending">Chủ trọ chưa cấu hình tài khoản ngân hàng đang hoạt động cho hóa đơn này.</p>
                                     }
                                 </article>
                             }
                         </div>
-                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản tự động đối soát qua ngân hàng bắt buộc của hệ thống; trạng thái hóa đơn sẽ cập nhật ngay khi webhook/API xác nhận hoặc chủ trọ xác nhận thủ công.</p>
-                        if (string.IsNullOrWhiteSpace(Model.PaymentQrBankCode) ||
-                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountNumber) ||
-                            string.IsNullOrWhiteSpace(Model.PaymentQrAccountName))
-                        {
-                            <p class="rc-form-hint">Chủ trọ chưa liên kết tài khoản ngân hàng bắt buộc để tạo mã VietQR.</p>
-                        }
+                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản tự động đối soát qua ngân hàng bắt buộc của hệ thống; trạng thái hóa đơn sẽ cập nhật ngay khi webhook/API xác nhận hoặc sau khi chủ trọ kiểm tra chứng từ/xác nhận thủ công.</p>
                     }
                 </section>
 
@@ -222,7 +271,7 @@
                         <div class="rc-member-service-grid">
                             @foreach (var service in Model.DichVuGia)
                             {
-                                <article><span class="rc-stat-icon rc-icon-green">◇</span><div><strong>@service.TenDichVu</strong><span>@service.TenKhuTro · Phòng @service.MaPhong · @service.LoaiTinhPhi · @service.DonViTinh @(service.LaGiaRiengPhong ? "· Giá riêng phòng" : "")</span></div><b>@service.DonGia.ToString("N0") ₫</b></article>
+                                <article><span class="rc-stat-icon rc-icon-green">◇</span><div><strong>@DisplayLabels.Service(service.MaDichVu, service.TenDichVu)</strong><span>@service.TenKhuTro · Phòng @service.MaPhong · @DisplayLabels.BillingType(service.LoaiTinhPhi) · @DisplayLabels.Unit(service.DonViTinh) @(service.LaGiaRiengPhong ? "· Giá riêng phòng" : "")</span></div><b>@service.DonGia.ToString("N0") ₫</b></article>
                             }
                         </div>
                     }
@@ -254,7 +303,7 @@
                                     <article class="rc-member-record">
                                         <div class="rc-member-record-heading">
                                             <div><strong>@request.TieuDe</strong><span>Phòng @request.Phong.MaPhong · @request.NgayTao.ToString("dd/MM/yyyy HH:mm")</span></div>
-                                            <span class="rc-status-pill is-pending">@request.TrangThai</span>
+                                            <span class="rc-status-pill is-pending">@DisplayLabels.Status(request.TrangThai)</span>
                                         </div>
                                         <p>@request.NoiDung</p>
                                     </article>
@@ -291,7 +340,7 @@
                                                 <strong>@guest.TenKhach</strong>
                                                 <span>Phòng @guest.Phong.MaPhong · @guest.SoLuongKhach khách</span>
                                             </div>
-                                            <span class="rc-status-pill is-pending">@guest.TrangThai</span>
+                                            <span class="rc-status-pill is-pending">@DisplayLabels.Status(guest.TrangThai)</span>
                                         </div>
                                         <div class="rc-member-amount-row"><span>Ngày đến</span><strong>@(guest.ThoiGianDuKienDen.HasValue ? guest.ThoiGianDuKienDen.Value.ToString("dd/MM/yyyy") : "—")</strong></div>
                                         <div class="rc-member-amount-row"><span>Ngày đi</span><strong>@(guest.ThoiGianDuKienVe.HasValue ? guest.ThoiGianDuKienVe.Value.ToString("dd/MM/yyyy") : "—")</strong></div>
@@ -437,3 +486,4 @@
 
 @Scripts.Render("~/bundles/resident-js")
 <script src="@Url.Content("~/Scripts/roomcare-loading.js")"></script>
+<script src="@Url.Content("~/Scripts/roomcare-pagination.js")"></script>

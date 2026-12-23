@@ -22,7 +22,7 @@ namespace Web.Controllers
         }
 
         [HttpGet]
-        public ActionResult Index()
+        public ActionResult Index(int month = 0, int year = 0)
         {
             var passwordRedirect = GetPasswordChangeRedirect();
             if (passwordRedirect != null)
@@ -30,7 +30,7 @@ namespace Web.Controllers
                 return passwordRedirect;
             }
 
-            var model = _employeeService.GetDashboard(User.Identity.Name);
+            var model = _employeeService.GetDashboard(User.Identity.Name, month, year);
             if (model == null)
             {
                 FormsAuthentication.SignOut();
@@ -38,6 +38,38 @@ namespace Web.Controllers
             }
 
             return View(model);
+        }
+
+        [HttpGet]
+        public ActionResult InvoicePaymentProof(long id)
+        {
+            var passwordRedirect = GetPasswordChangeRedirect();
+            if (passwordRedirect != null)
+            {
+                return passwordRedirect;
+            }
+
+            var fileName = _employeeService.GetInvoicePaymentProofFileName(
+                User.Identity.Name,
+                id);
+            var contentType = PaymentProofStorage.GetContentType(fileName);
+            if (contentType == null)
+            {
+                return HttpNotFound();
+            }
+
+            var path = System.IO.Path.Combine(
+                Server.MapPath("~/App_Data/PaymentProofs"),
+                fileName);
+            if (!System.IO.File.Exists(path))
+            {
+                return HttpNotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Cache.SetCacheability(System.Web.HttpCacheability.Private);
+            Response.Cache.SetNoStore();
+            return File(path, contentType);
         }
 
         [HttpPost]
@@ -98,7 +130,10 @@ namespace Web.Controllers
 
         private ActionResult ReturnDashboardWithValidationErrors()
         {
-            var dashboard = _employeeService.GetDashboard(User.Identity.Name);
+            var dashboard = _employeeService.GetDashboard(
+                User.Identity.Name,
+                System.DateTime.Today.Month,
+                System.DateTime.Today.Year);
             if (dashboard == null)
             {
                 FormsAuthentication.SignOut();

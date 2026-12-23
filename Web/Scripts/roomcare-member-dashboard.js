@@ -29,6 +29,11 @@
         showPanel($(this).data("panel-target"));
     });
 
+    var panelMatch = /(?:\?|&)panel=([^&]*)/.exec(window.location.search);
+    if (panelMatch) {
+        showPanel(decodeURIComponent(panelMatch[1].replace(/\+/g, " ")));
+    }
+
     $("#sidebarToggle, #sidebarBackdrop").on("click", function () {
         var isOpen = !$sidebar.hasClass("is-open");
         $sidebar.toggleClass("is-open", isOpen);

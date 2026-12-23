@@ -11,7 +11,9 @@ namespace Web.Models.ViewModel
         {
             HopDong = new List<HopDong>();
             LichSuCuTru = new List<LichSuCuTru>();
+            LichSuHopDong = new List<ContractAuditViewModel>();
             HoaDon = new List<ResidentInvoiceViewModel>();
+            InvoiceYears = new List<int>();
             DichVuGia = new List<ResidentServicePriceViewModel>();
             YeuCauSuaChua = new List<YeuCauSuaChua>();
             DangKyKhach = new List<DangKyKhach>();
@@ -26,12 +28,13 @@ namespace Web.Models.ViewModel
         public bool YeuCauDoiMatKhau { get; set; }
         public int SoThongBaoChuaDoc { get; set; }
         public bool CoHopDongHienTai { get; set; }
+        public int InvoiceMonth { get; set; }
+        public int InvoiceYear { get; set; }
+        public IList<int> InvoiceYears { get; set; }
         public IList<HopDong> HopDong { get; set; }
         public IList<LichSuCuTru> LichSuCuTru { get; set; }
         public IList<ResidentInvoiceViewModel> HoaDon { get; set; }
-        public string PaymentQrBankCode { get; set; }
-        public string PaymentQrAccountNumber { get; set; }
-        public string PaymentQrAccountName { get; set; }
+        public IList<ContractAuditViewModel> LichSuHopDong { get; set; }
         public IList<ResidentServicePriceViewModel> DichVuGia { get; set; }
         public IList<YeuCauSuaChua> YeuCauSuaChua { get; set; }
         public IList<DangKyKhach> DangKyKhach { get; set; }
@@ -42,10 +45,49 @@ namespace Web.Models.ViewModel
     {
         public HoaDon HoaDon { get; set; }
         public string PaymentQrUrl { get; set; }
+        public string PaymentQrBankName { get; set; }
+        public string PaymentQrBankCode { get; set; }
+        public string PaymentQrAccountNumber { get; set; }
+        public string PaymentQrAccountName { get; set; }
+        public bool PaymentProofPending { get; set; }
+        public IList<InvoicePaymentHistoryViewModel> LichSuThanhToan { get; set; }
+    }
+
+    public class InvoicePaymentHistoryViewModel
+    {
+        public long ThanhToanId { get; set; }
+        public decimal SoTien { get; set; }
+        public string TrangThai { get; set; }
+        public DateTime NgayTao { get; set; }
+        public DateTime? NgayThanhToan { get; set; }
+        public bool CoChungTu { get; set; }
+    }
+
+    public class ContractAuditViewModel
+    {
+        public long HopDongId { get; set; }
+        public string MaHopDong { get; set; }
+        public string HanhDong { get; set; }
+        public string DuLieuCu { get; set; }
+        public string DuLieuMoi { get; set; }
+        public DateTime ThoiGian { get; set; }
+    }
+
+    public class PendingInvoicePaymentViewModel
+    {
+        public long ThanhToanId { get; set; }
+        public string MaHoaDon { get; set; }
+        public string MaPhong { get; set; }
+        public string TenCuDan { get; set; }
+        public string NguoiChuyenTien { get; set; }
+        public decimal SoTien { get; set; }
+        public DateTime NgayTao { get; set; }
+        public string ProofFileName { get; set; }
     }
 
     public class ResidentServicePriceViewModel
     {
+        public string MaDichVu { get; set; }
         public string TenDichVu { get; set; }
         public string LoaiTinhPhi { get; set; }
         public string DonViTinh { get; set; }
@@ -114,6 +156,8 @@ namespace Web.Models.ViewModel
             KhuTro = new List<KhuTro>();
             HopDong = new List<HopDong>();
             HoaDon = new List<HoaDon>();
+            LichSuHoaDon = new List<InvoiceHistoryViewModel>();
+            InvoiceYears = new List<int>();
             YeuCauSuaChua = new List<YeuCauSuaChua>();
             DangKyKhach = new List<DangKyKhach>();
             ThongBao = new List<NguoiNhanThongBao>();
@@ -128,9 +172,13 @@ namespace Web.Models.ViewModel
         public bool CoQuyenXemCuDan { get; set; }
         public bool CoQuyenXemHoaDon { get; set; }
         public int SoThongBaoChuaDoc { get; set; }
+        public int InvoiceMonth { get; set; }
+        public int InvoiceYear { get; set; }
+        public IList<int> InvoiceYears { get; set; }
         public IList<KhuTro> KhuTro { get; set; }
         public IList<HopDong> HopDong { get; set; }
         public IList<HoaDon> HoaDon { get; set; }
+        public IList<InvoiceHistoryViewModel> LichSuHoaDon { get; set; }
         public IList<YeuCauSuaChua> YeuCauSuaChua { get; set; }
         public IList<DangKyKhach> DangKyKhach { get; set; }
         public IList<NguoiNhanThongBao> ThongBao { get; set; }

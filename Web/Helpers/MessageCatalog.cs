@@ -24,6 +24,8 @@ namespace Web.Helpers
         public const string GuestRegistrationSent = "02017";
         public const string RepairStatusUpdated = "02018";
         public const string GuestRegistrationUpdated = "02019";
+        public const string PaymentProofSubmitted = "02020";
+        public const string InvoicePaymentConfirmed = "02021";
 
         public const string InvalidBoardingHouse = "05001";
         public const string InvalidBuilding = "05002";
@@ -42,6 +44,11 @@ namespace Web.Helpers
         public const string AccountNotificationNotFound = "05015";
         public const string InvalidCredentials = "05016";
         public const string InvalidCurrentPassword = "05017";
+        public const string PaymentProofRequired = "05018";
+        public const string PaymentProofTooLarge = "05019";
+        public const string InvalidPaymentProof = "05020";
+        public const string PaymentProofNotFound = "05021";
+        public const string InvalidInvoicePayment = "05022";
 
         public const string ReviewInformation = "07001";
     }
@@ -70,6 +77,8 @@ namespace Web.Helpers
                 { MessageCodes.GuestRegistrationSent, "Đã gửi đăng ký khách chờ lễ tân xác nhận." },
                 { MessageCodes.RepairStatusUpdated, "Đã cập nhật tiến độ sửa chữa." },
                 { MessageCodes.GuestRegistrationUpdated, "Đã cập nhật đăng ký khách." },
+                { MessageCodes.PaymentProofSubmitted, "Đã gửi chứng từ thanh toán. Chủ trọ sẽ xác nhận sau khi kiểm tra." },
+                { MessageCodes.InvoicePaymentConfirmed, "Đã xác nhận thanh toán hóa đơn." },
 
                 { MessageCodes.InvalidBoardingHouse, "Vui lòng kiểm tra lại thông tin khu trọ." },
                 { MessageCodes.InvalidBuilding, "Vui lòng kiểm tra lại thông tin dãy trọ." },
@@ -88,6 +97,11 @@ namespace Web.Helpers
                 { MessageCodes.AccountNotificationNotFound, "Không tìm thấy thông báo trong tài khoản này." },
                 { MessageCodes.InvalidCredentials, "Tên đăng nhập hoặc mật khẩu không chính xác." },
                 { MessageCodes.InvalidCurrentPassword, "Mật khẩu hiện tại không chính xác." },
+                { MessageCodes.PaymentProofRequired, "Vui lòng chọn ảnh chuyển khoản định dạng JPG hoặc PNG." },
+                { MessageCodes.PaymentProofTooLarge, "Ảnh chuyển khoản không được vượt quá 2 MB." },
+                { MessageCodes.InvalidPaymentProof, "Ảnh chuyển khoản không hợp lệ. Vui lòng chọn ảnh JPG hoặc PNG rõ nét." },
+                { MessageCodes.PaymentProofNotFound, "Không tìm thấy chứng từ thanh toán." },
+                { MessageCodes.InvalidInvoicePayment, "Không tìm thấy khoản thanh toán đang chờ xác nhận." },
 
                 { MessageCodes.ReviewInformation, "Vui lòng kiểm tra thông tin trước khi tiếp tục." }
             };

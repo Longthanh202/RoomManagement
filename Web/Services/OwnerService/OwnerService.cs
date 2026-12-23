@@ -22,7 +22,7 @@ namespace Web.Services.OwnerService
             _subscriptionService = subscriptionService;
         }
 
-        public OwnerDashboardViewModel GetDashboard(string username, string webhookUrl = null)
+        public OwnerDashboardViewModel GetDashboard(string username, int month, int year, string webhookUrl = null)
         {
             var owner = _repository.GetOwnerByUsername(username);
             var account = _repository.GetOwnerAccount(username);
@@ -31,7 +31,7 @@ namespace Web.Services.OwnerService
                 return null;
             }
 
-            var model = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen);
+            var model = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen, month, year);
             model.GoiSuDung = _subscriptionService.GetOwnerSubscriptionSummary(owner.Id, model.SoPhong);
             model.CauHinhNganHang = _subscriptionService.GetOwnerBankSettings(owner.Id, account.Id, webhookUrl);
             return model;
@@ -175,7 +175,7 @@ namespace Web.Services.OwnerService
             var account = _repository.GetOwnerAccount(username);
             if (account != null)
             {
-                var currentRooms = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen).SoPhong;
+                var currentRooms = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen, 0, 0).SoPhong;
                 string limitError;
                 if (!_subscriptionService.CanCreateRoom(owner.Id, currentRooms, out limitError))
                 {
@@ -635,6 +635,36 @@ namespace Web.Services.OwnerService
             {
                 return "Không thể lưu hóa đơn. Hãy tải lại trang để kiểm tra hóa đơn trong kỳ.";
             }
+        }
+
+        public string ConfirmInvoicePayment(string username, long paymentId)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            var account = _repository.GetOwnerAccount(username);
+            if (owner == null || account == null)
+            {
+                return "Phiên đăng nhập không hợp lệ. Vui lòng đăng nhập lại.";
+            }
+
+            return _repository.ConfirmInvoicePayment(owner.Id, account.Id, paymentId)
+                ? null
+                : MessageCatalog.Get("05022");
+        }
+
+        public string GetInvoicePaymentProofFileName(string username, long paymentId)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            return owner == null
+                ? null
+                : _repository.GetInvoicePaymentProofFileName(owner.Id, paymentId);
+        }
+
+        public string SetContractReminderEnabled(string username, bool enabled)
+        {
+            var owner = _repository.GetOwnerByUsername(username);
+            return owner != null && _repository.SetContractReminderEnabled(owner.Id, enabled)
+                ? null
+                : "Không thể lưu cài đặt nhắc hợp đồng. Vui lòng thử lại.";
         }
 
         private static string Clean(string value)

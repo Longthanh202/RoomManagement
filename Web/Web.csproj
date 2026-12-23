@@ -176,6 +176,8 @@
     <Compile Include="Helpers\DecimalModelBinder.cs" />
     <Compile Include="Helpers\MessageCatalog.cs" />
     <Compile Include="Helpers\VietQrHelper.cs" />
+    <Compile Include="Helpers\DisplayLabels.cs" />
+    <Compile Include="Helpers\PaymentProofStorage.cs" />
     <Compile Include="Models\Saas\SaasDbContext.cs" />
     <Compile Include="Models\Saas\SaasEntities.cs" />
     <Compile Include="Models\BangGiaDichVu.cs">
@@ -368,6 +370,7 @@
     <Compile Include="Services\SubscriptionService\SubscriptionService.cs" />
     <Compile Include="Services\PaymentWebhookService\IPaymentWebhookService.cs" />
     <Compile Include="Services\PaymentWebhookService\PaymentWebhookService.cs" />
+    <Compile Include="Services\ContractReminderJob.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-theme.css" />
@@ -377,6 +380,7 @@
     <Content Include="Content\roomcare-member-responsive.css" />
     <Content Include="Documents\mermaid-diagram.png" />
     <Content Include="Documents\QuanLyPhongTro_SQLServer.sql" />
+    <Content Include="Documents\Migration_ContractReminderSettings.sql" />
     <Content Include="Documents\insert-role.sql" />
     <Content Include="Documents\UpgradeSubscriptionAndBankWebhook.sql" />
     <Content Include="favicon.ico" />
@@ -398,6 +402,7 @@
     <Content Include="Scripts\bootstrap.min.js" />
     <Content Include="Scripts\roomcare-member-dashboard.js" />
     <Content Include="Scripts\roomcare-loading.js" />
+    <Content Include="Scripts\roomcare-pagination.js" />
     <EntityDeploy Include="Models\QuanLyPhongTroEntities.edmx">
       <Generator>EntityModelCodeGenerator</Generator>
       <LastGenOutput>QuanLyPhongTroEntities.Designer.cs</LastGenOutput>

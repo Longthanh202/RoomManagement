@@ -1,4 +1,6 @@
 using System;
+using System.IO;
+using System.Web;
 using System.Web.Mvc;
 using System.Web.Security;
 using Web.Helpers;
@@ -31,13 +33,13 @@ namespace Web.Controllers
         }
 
         [HttpGet]
-        public ActionResult Index()
+        public ActionResult Index(int month = 0, int year = 0)
         {
             var webhookUrl = Request.Url == null
                 ? "/api/payment/webhook"
                 : Request.Url.GetLeftPart(UriPartial.Authority) + Url.Content("~/api/payment/webhook");
 
-            var model = _ownerService.GetDashboard(User.Identity.Name, webhookUrl);
+            var model = _ownerService.GetDashboard(User.Identity.Name, month, year, webhookUrl);
             if (model == null)
             {
                 FormsAuthentication.SignOut();
@@ -178,6 +180,90 @@ namespace Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        public ActionResult ConfirmInvoicePayment(long id)
+        {
+            if (!_ownerService.IsOwnerActive(User.Identity.Name))
+            {
+                FormsAuthentication.SignOut();
+                return RedirectToAction("Login", "Account");
+            }
+
+            var proofFileName = _ownerService.GetInvoicePaymentProofFileName(
+                User.Identity.Name,
+                id);
+            var proofContentType = PaymentProofStorage.GetContentType(proofFileName);
+            var proofPath = proofContentType == null
+                ? null
+                : Path.Combine(
+                    Server.MapPath("~/App_Data/PaymentProofs"),
+                    proofFileName);
+            if (proofPath == null || !System.IO.File.Exists(proofPath))
+            {
+                TempData["Error"] = MessageCatalog.Get("05021");
+                return RedirectToAction("Index");
+            }
+
+            return Create(
+                () => _ownerService.ConfirmInvoicePayment(User.Identity.Name, id),
+                "05022",
+                "02021");
+        }
+
+        [HttpGet]
+        public ActionResult InvoicePaymentProof(long id)
+        {
+            if (!_ownerService.IsOwnerActive(User.Identity.Name))
+            {
+                FormsAuthentication.SignOut();
+                return RedirectToAction("Login", "Account");
+            }
+
+            var fileName = _ownerService.GetInvoicePaymentProofFileName(
+                User.Identity.Name,
+                id);
+            var contentType = PaymentProofStorage.GetContentType(fileName);
+            if (contentType == null)
+            {
+                return HttpNotFound();
+            }
+
+            var path = Path.Combine(
+                Server.MapPath("~/App_Data/PaymentProofs"),
+                fileName);
+            if (!System.IO.File.Exists(path))
+            {
+                return HttpNotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Cache.SetCacheability(HttpCacheability.Private);
+            Response.Cache.SetNoStore();
+            return File(path, contentType);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SetContractReminderEnabled(bool enabled)
+        {
+            string error = _ownerService.SetContractReminderEnabled(
+                User.Identity.Name,
+                enabled);
+            if (error != null)
+            {
+                TempData["Error"] = error;
+            }
+            else
+            {
+                TempData["Success"] = enabled
+                    ? "Đã bật nhắc hợp đồng sắp hết hạn."
+                    : "Đã tắt nhắc hợp đồng sắp hết hạn.";
+            }
+
+            return RedirectToAction("Index", new { panel = "billing" });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult StartTrial(StartTrialViewModel model)
         {
             var owner = _ownerRepository.GetOwnerByUsername(User.Identity.Name);
@@ -293,7 +379,7 @@ namespace Web.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult ConfirmInvoicePayment(ManualConfirmInvoicePaymentViewModel model)
+        public ActionResult ConfirmInvoicePaymentManual(ManualConfirmInvoicePaymentViewModel model)
         {
             var owner = _ownerRepository.GetOwnerByUsername(User.Identity.Name);
             var account = _ownerRepository.GetOwnerAccount(User.Identity.Name);

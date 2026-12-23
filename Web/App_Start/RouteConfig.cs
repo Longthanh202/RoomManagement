@@ -88,6 +88,51 @@ namespace Web
                 });
 
             routes.MapRoute(
+                name: "ResidentSubmitInvoicePaymentProof",
+                url: "cu-dan/hoa-don/{id}/da-thanh-toan",
+                defaults: new
+                {
+                    controller = "Resident",
+                    action = "SubmitInvoicePaymentProof"
+                });
+
+            routes.MapRoute(
+                name: "ResidentInvoicePaymentProof",
+                url: "cu-dan/thanh-toan/{id}/chung-tu",
+                defaults: new
+                {
+                    controller = "Resident",
+                    action = "InvoicePaymentProof"
+                });
+
+            routes.MapRoute(
+                name: "OwnerConfirmInvoicePayment",
+                url: "owner/thanh-toan/{id}/xac-nhan",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "ConfirmInvoicePayment"
+                });
+
+            routes.MapRoute(
+                name: "OwnerInvoicePaymentProof",
+                url: "owner/thanh-toan/{id}/chung-tu",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "InvoicePaymentProof"
+                });
+
+            routes.MapRoute(
+                name: "EmployeeInvoicePaymentProof",
+                url: "nhan-vien/thanh-toan/{id}/chung-tu",
+                defaults: new
+                {
+                    controller = "Employee",
+                    action = "InvoicePaymentProof"
+                });
+
+            routes.MapRoute(
                 name: "EmployeeDashboard",
                 url: "nhan-vien",
                 defaults: new
@@ -286,12 +331,12 @@ namespace Web
                 });
 
             routes.MapRoute(
-                name: "OwnerConfirmInvoicePayment",
+                name: "OwnerConfirmInvoicePaymentManual",
                 url: "owner/hoa-don/xac-nhan-thanh-toan",
                 defaults: new
                 {
                     controller = "Owner",
-                    action = "ConfirmInvoicePayment"
+                    action = "ConfirmInvoicePaymentManual"
                 });
 
             routes.MapRoute(

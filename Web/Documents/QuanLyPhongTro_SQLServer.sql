@@ -33,6 +33,16 @@ CREATE TABLE dbo.ChuTro (
 );
 GO
 
+CREATE TABLE dbo.CauHinhNhacHopDong
+(
+    ChuTroId BIGINT NOT NULL PRIMARY KEY,
+    IsEnabled BIT NOT NULL CONSTRAINT DF_CauHinhNhacHopDong_IsEnabled DEFAULT (1),
+    UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_CauHinhNhacHopDong_UpdatedAt DEFAULT (SYSDATETIME()),
+    CONSTRAINT FK_CauHinhNhacHopDong_ChuTro
+        FOREIGN KEY (ChuTroId) REFERENCES dbo.ChuTro(Id)
+);
+GO
+
 -- KhuTro: Moi chu tro co the quan ly nhieu khu nha tro.
 CREATE TABLE dbo.KhuTro (
     Id BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY, -- Ma khu tro

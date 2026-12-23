@@ -1,5 +1,6 @@
 ﻿@using System.Linq
 @using System.Collections.Generic
+@using Web.Helpers
 @model Web.Models.ViewModel.EmployeeDashboardViewModel
 @{
     Layout = null;
@@ -130,7 +131,7 @@
                                 repairOptions.Add("HoanThanh", "Hoàn thành");
                             }
                             <article class="rc-member-record">
-                                <div class="rc-member-record-heading"><div><strong>@request.TieuDe</strong><span>@request.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @request.Phong.MaPhong · @request.NgayTao.ToString("dd/MM/yyyy HH:mm")</span></div><span class="rc-status-pill is-pending">@request.TrangThai</span></div>
+                                <div class="rc-member-record-heading"><div><strong>@request.TieuDe</strong><span>@request.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @request.Phong.MaPhong · @request.NgayTao.ToString("dd/MM/yyyy HH:mm")</span></div><span class="rc-status-pill is-pending">@DisplayLabels.Status(request.TrangThai)</span></div>
                                 <p>@request.NoiDung</p>
                                 <p class="rc-form-hint">Người gửi: @request.CuDan.HoTen · Ưu tiên: @request.MucDoUuTien</p>
                                 @if (repairOptions.Count > 0)
@@ -185,7 +186,7 @@
                                 guestOptions.Add("DaVe", "Ghi nhận khách rời đi");
                             }
                             <article class="rc-member-record">
-                                <div class="rc-member-record-heading"><div><strong>@guest.TenKhach · @guest.SoLuongKhach khách</strong><span>@guest.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @guest.Phong.MaPhong · cư dân @guest.CuDan.HoTen</span></div><span class="rc-status-pill is-pending">@guest.TrangThai</span></div>
+                                <div class="rc-member-record-heading"><div><strong>@guest.TenKhach · @guest.SoLuongKhach khách</strong><span>@guest.Phong.Tang.DayTro.KhuTro.TenKhuTro · Phòng @guest.Phong.MaPhong · cư dân @guest.CuDan.HoTen</span></div><span class="rc-status-pill is-pending">@DisplayLabels.Status(guest.TrangThai)</span></div>
                                 <p>Dự kiến: @guest.ThoiGianDuKienDen.GetValueOrDefault().ToString("dd/MM/yyyy HH:mm") – @guest.ThoiGianDuKienVe.GetValueOrDefault().ToString("dd/MM/yyyy HH:mm")</p>
                                 @if (guestOptions.Count > 0)
                                 {
@@ -246,18 +247,43 @@
         {
             <section class="rc-surface rc-member-section rc-workspace-panel" id="panel-invoices">
                 <div class="rc-section-heading"><div><span class="rc-eyebrow">KẾ TOÁN</span><h2>Hóa đơn trong khu phụ trách</h2></div></div>
-                @if (Model.HoaDon.Count == 0)
+                @using (Html.BeginForm("Index", "Employee", FormMethod.Get, new { @class = "rc-invoice-filter" }))
+                {
+                    <input type="hidden" name="panel" value="invoices" />
+                    <label>Tháng<select name="month" class="form-control"><option value="0" @(Model.InvoiceMonth == 0 ? "selected" : null)>Tất cả</option>@for (var month = 1; month <= 12; month++) { <option value="@month" @(Model.InvoiceMonth == month ? "selected" : null)>@month.ToString("00")</option> }</select></label>
+                    <label>Năm<select name="year" class="form-control"><option value="0" @(Model.InvoiceYear == 0 ? "selected" : null)>Tất cả</option>@foreach (var year in Model.InvoiceYears) { <option value="@year" @(Model.InvoiceYear == year ? "selected" : null)>@year</option> }</select></label>
+                    <button class="btn rc-btn-primary" type="submit">Lọc hóa đơn</button>
+                }
+                @if (Model.LichSuHoaDon.Count == 0)
                 {
                     <div class="rc-empty-state"><strong>Chưa có hóa đơn</strong><span>Hóa đơn thuộc khu trọ sẽ xuất hiện tại đây.</span></div>
                 }
                 else
                 {
-                    <div class="rc-member-table-wrap"><table class="rc-member-table"><thead><tr><th>Mã hóa đơn</th><th>Phòng</th><th>Ngày lập</th><th>Tổng thanh toán</th><th>Còn nợ</th><th>Trạng thái</th></tr></thead><tbody>
-                    @foreach (var bill in Model.HoaDon)
+                    <div class="rc-invoice-history-list">
+                    @foreach (var history in Model.LichSuHoaDon)
                     {
-                        <tr><td>@bill.MaHoaDon</td><td>@bill.Phong.MaPhong</td><td>@bill.NgayLap.ToString("dd/MM/yyyy")</td><td>@bill.TongThanhToan.ToString("N0") ₫</td><td>@bill.ConNo.GetValueOrDefault().ToString("N0") ₫</td><td>@bill.TrangThai</td></tr>
+                        var bill = history.HoaDon;
+                        <article class="rc-invoice-history-card">
+                            <div class="rc-invoice-history-heading"><div><strong>@bill.MaHoaDon</strong><span>Phòng @bill.Phong.MaPhong · @bill.NgayLap.ToString("dd/MM/yyyy")</span></div><span class="rc-status-pill @(bill.ConNo.GetValueOrDefault() <= 0 ? "is-active" : "is-pending")">@DisplayLabels.Status(bill.TrangThai)</span></div>
+                            <div class="rc-member-amount-row"><span>Tổng hóa đơn</span><strong>@bill.TongThanhToan.ToString("N0") ₫</strong></div>
+                            <div class="rc-member-amount-row"><span>Còn nợ</span><strong>@bill.ConNo.GetValueOrDefault().ToString("N0") ₫</strong></div>
+                            @if (history.LichSuThanhToan.Count > 0)
+                            {
+                                <div class="rc-payment-history-list">
+                                    @foreach (var payment in history.LichSuThanhToan)
+                                    {
+                                        <div><span>@payment.NgayTao.ToString("dd/MM/yyyy HH:mm") · @DisplayLabels.Status(payment.TrangThai)</span><strong>@payment.SoTien.ToString("N0") ₫</strong>@if (payment.CoChungTu) { <a href="@Url.RouteUrl("EmployeeInvoicePaymentProof", new { id = payment.ThanhToanId })" target="_blank" rel="noopener">Xem chứng từ</a> }</div>
+                                    }
+                                </div>
+                            }
+                            @if (bill.ChiTietHoaDon.Count > 0)
+                            {
+                                <details class="rc-member-details"><summary>Chi tiết khoản thu</summary><ul>@foreach (var line in bill.ChiTietHoaDon) { <li><span>@DisplayLabels.Service(line.DichVu == null ? null : line.DichVu.MaDichVu, line.TenKhoanThu) · @line.SoLuong.ToString("N0") @DisplayLabels.Unit(line.DonViTinh)</span><strong>@line.ThanhTien.ToString("N0") ₫</strong></li> }</ul></details>
+                            }
+                        </article>
                     }
-                    </tbody></table></div>
+                    </div>
                 }
             </section>
         }
@@ -303,5 +329,6 @@
     <script src="@Url.Content("~/Scripts/jquery-3.4.1.min.js")"></script>
     <script src="@Url.Content("~/Scripts/roomcare-member-dashboard.js")"></script>
     <script src="@Url.Content("~/Scripts/roomcare-loading.js")"></script>
+    <script src="@Url.Content("~/Scripts/roomcare-pagination.js")"></script>
 </body>
 </html>

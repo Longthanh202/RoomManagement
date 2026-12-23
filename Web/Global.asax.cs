@@ -21,6 +21,12 @@ namespace Web
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+            Services.ContractReminderJob.Start();
+        }
+
+        protected void Application_End()
+        {
+            Services.ContractReminderJob.Stop();
         }
     }
 }
