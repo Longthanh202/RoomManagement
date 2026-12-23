@@ -1,0 +1,938 @@
+/* ============================================================================
+   RoomCare Unified Responsive Layout, Scroll Handling & Visual Polish
+   Load AFTER roomcare.css (and roomcare-member-responsive.css if used).
+   Applies consistently across Desktop, Tablet, and Mobile for:
+   - Owner (/owner)
+   - Employee (/nhan-vien)
+   - Resident (/cu-dan)
+   - Auth pages (/login, /register, /change-password, /owner/profile/complete)
+   ============================================================================ */
+
+:root {
+    --rc-surface-shadow: 0 1px 2px rgba(18, 60, 53, .04), 0 8px 26px rgba(18, 60, 53, .05);
+    --rc-card-shadow-hover: 0 4px 12px rgba(18, 60, 53, .06), 0 12px 30px rgba(18, 60, 53, .08);
+    --rc-border-strong: #d4e3dc;
+    --rc-radius-card: 16px;
+    --rc-radius-sm: 10px;
+}
+
+/* ===== 1. Global anti-overflow & smooth scrollbars ===== */
+html {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    max-width: 100%;
+    overflow-x: clip;
+    background-color: #f3f7f5;
+    color: #172b27;
+    line-height: 1.5;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+/* Thin, modern scrollbars (Firefox + Chromium/Safari) */
+.rc-sidebar-nav,
+.rc-table-wrap,
+.rc-member-table-wrap,
+.rc-modal .modal-body,
+.rc-modal-body,
+.rc-webhook-code,
+.rc-scroll-list,
+.rc-topnav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(28, 117, 97, .35) transparent;
+}
+
+.rc-sidebar-nav::-webkit-scrollbar,
+.rc-table-wrap::-webkit-scrollbar,
+.rc-member-table-wrap::-webkit-scrollbar,
+.rc-modal .modal-body::-webkit-scrollbar,
+.rc-modal-body::-webkit-scrollbar,
+.rc-webhook-code::-webkit-scrollbar,
+.rc-scroll-list::-webkit-scrollbar,
+.rc-topnav::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.rc-sidebar-nav::-webkit-scrollbar-track,
+.rc-table-wrap::-webkit-scrollbar-track,
+.rc-member-table-wrap::-webkit-scrollbar-track,
+.rc-modal .modal-body::-webkit-scrollbar-track,
+.rc-modal-body::-webkit-scrollbar-track,
+.rc-webhook-code::-webkit-scrollbar-track,
+.rc-scroll-list::-webkit-scrollbar-track,
+.rc-topnav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.rc-sidebar-nav::-webkit-scrollbar-thumb,
+.rc-table-wrap::-webkit-scrollbar-thumb,
+.rc-member-table-wrap::-webkit-scrollbar-thumb,
+.rc-modal .modal-body::-webkit-scrollbar-thumb,
+.rc-modal-body::-webkit-scrollbar-thumb,
+.rc-webhook-code::-webkit-scrollbar-thumb,
+.rc-scroll-list::-webkit-scrollbar-thumb,
+.rc-topnav::-webkit-scrollbar-thumb {
+    background-color: rgba(28, 117, 97, .28);
+    border-radius: 999px;
+}
+
+.rc-sidebar-nav::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, .26);
+}
+
+.rc-sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, .42);
+}
+
+/* ===== 2. Auth pages fix (eliminates 850px-869px overflow) ===== */
+@media (min-width: 850px) {
+    .rc-auth-shell {
+        grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    }
+}
+
+.rc-auth-content {
+    min-width: 0;
+    overflow-x: hidden;
+}
+
+.rc-auth-card,
+.rc-password-card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* ===== 3. App Shell, Scrollable Sidebar & Frosted Sticky Header ===== */
+.rc-app-shell {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
+}
+
+.rc-sidebar {
+    width: min(272px, 86vw);
+    height: 100vh;
+    height: 100dvh;
+    padding: 20px 14px 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #103831 0%, #14443b 100%);
+    box-shadow: 4px 0 24px rgba(9, 29, 26, .12);
+}
+
+.rc-sidebar-brand {
+    flex: 0 0 auto;
+    margin: 0 0 22px 6px;
+}
+
+.rc-sidebar-caption {
+    flex: 0 0 auto;
+    padding: 0 10px;
+    color: rgba(220, 240, 232, .56);
+    font-size: 10px;
+    letter-spacing: .1em;
+}
+
+.rc-sidebar-nav {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 12px 0 14px;
+    padding-right: 4px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.rc-sidebar-nav button {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: rgba(235, 247, 242, .82);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    gap: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+
+.rc-sidebar-nav button > span {
+    flex: 0 0 22px;
+    width: 22px;
+    margin-right: 0;
+    color: #9fe0c4;
+    font-size: 16px;
+}
+
+.rc-sidebar-nav button:hover {
+    background: rgba(255, 255, 255, .09);
+    color: #fff;
+    transform: none;
+}
+
+.rc-sidebar-nav button.is-active {
+    background: rgba(255, 255, 255, .14);
+    border-color: rgba(255, 255, 255, .12);
+    box-shadow: inset 3px 0 0 #6fd6ad;
+    color: #fff;
+}
+
+.rc-sidebar-nav button:focus-visible,
+.rc-mobile-menu:focus-visible,
+.rc-notification-button:focus-visible,
+.rc-logout:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid #4fb890;
+    outline-offset: 2px;
+}
+
+.rc-sidebar-bottom {
+    flex: 0 0 auto;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+}
+
+.rc-sidebar-bottom p {
+    margin: 6px 10px 0;
+    color: rgba(220, 240, 232, .62);
+    font-size: 11px;
+}
+
+.rc-app-main {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+.rc-app-header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    min-height: 68px;
+    padding: 10px 16px;
+    gap: 10px;
+    background: rgba(255, 255, 255, .93);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rc-line);
+    box-shadow: 0 2px 14px rgba(18, 60, 53, .035);
+}
+
+.rc-header-title {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.rc-header-title strong {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.rc-header-actions {
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.rc-logout {
+    border: 1px solid #dde7e2;
+    border-radius: 9px;
+    padding: 7px 11px;
+    background: #fff;
+    color: #465b54;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.rc-logout:hover {
+    border-color: #f0cbc4;
+    background: #fff5f3;
+    color: #a93c30;
+}
+
+.rc-app-content {
+    width: 100%;
+    max-width: 1480px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: clamp(14px, 2.2vw, 28px);
+}
+
+.rc-workspace-panel {
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* ===== 4. Typography & Surfaces ===== */
+.rc-page-heading {
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.rc-page-heading > div {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.rc-page-heading h1 {
+    font-size: clamp(22px, 2.4vw, 28px);
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+}
+
+.rc-page-heading p {
+    font-size: 13px;
+    line-height: 1.55;
+    max-width: 72ch;
+}
+
+.rc-heading-actions {
+    gap: 8px;
+}
+
+.rc-heading-actions .btn,
+.rc-heading-actions form {
+    flex: 0 0 auto;
+}
+
+.rc-surface,
+.rc-member-section {
+    min-width: 0;
+    max-width: 100%;
+    padding: clamp(15px, 2vw, 24px);
+    border: 1px solid #e1ebe6;
+    border-radius: var(--rc-radius-card);
+    background: #fff;
+    box-shadow: var(--rc-surface-shadow);
+    margin-bottom: 18px;
+}
+
+.rc-section-heading {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.rc-section-heading > div {
+    min-width: 0;
+    flex: 1 1 220px;
+}
+
+.rc-surface > .rc-section-heading h2,
+.rc-section-heading h2 {
+    font-size: clamp(17px, 1.7vw, 20px);
+    font-weight: 750;
+    letter-spacing: -.02em;
+    margin: 4px 0 4px;
+}
+
+.rc-section-heading p {
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+/* Form controls inside cards/grids never push containers wider */
+.rc-surface .form-control,
+.rc-modal-form .form-control,
+.rc-billing-form .form-control,
+.rc-service-card .form-control,
+.rc-member-form .form-control,
+.rc-member-update-form .form-control {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    font-size: 13px;
+}
+
+.rc-btn-primary,
+.rc-btn-secondary {
+    min-height: 40px;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.rc-btn-primary:hover,
+.rc-btn-secondary:hover {
+    transform: translateY(-1px);
+}
+
+.rc-text-button {
+    font-size: 12px;
+}
+
+.rc-form-hint {
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+/* Subscription summary banner on Overview */
+.rc-sub-banner {
+    margin-bottom: 18px;
+    background: linear-gradient(120deg, #ffffff 0%, #f1f9f5 100%);
+    border-color: #d6e9df;
+}
+
+.rc-sub-pill-inline {
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.rc-sub-buy-btn {
+    margin-top: 8px;
+}
+
+.rc-service-card.is-current-plan {
+    border-color: #79bca0;
+    box-shadow: 0 0 0 2px rgba(28, 117, 97, .1), var(--rc-surface-shadow);
+}
+
+/* ===== 5. Scrollable Data Tables with Sticky Headers ===== */
+.rc-table-wrap,
+.rc-member-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(62vh, 560px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid #e1ebe6;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.rc-data-table,
+.rc-member-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.rc-data-table thead th,
+.rc-member-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 12px 14px;
+    background: #f5f9f7;
+    border-bottom: 1px solid #dde7e2;
+    color: #586c64;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.rc-data-table td,
+.rc-member-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid #edf2ef;
+    color: #3a4f47;
+    font-size: 12.5px;
+    line-height: 1.45;
+    vertical-align: middle;
+    white-space: normal;
+    overflow-wrap: break-word;
+    max-width: 300px;
+}
+
+.rc-data-table td > strong {
+    font-size: 13px;
+    color: #172b27;
+}
+
+.rc-data-table td > small {
+    font-size: 11px;
+    color: #6f817a;
+}
+
+.rc-data-table tbody tr:hover,
+.rc-member-table tbody tr:hover {
+    background: #f8fbf9;
+}
+
+.rc-data-table tbody tr:last-child td,
+.rc-member-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Status pills */
+.rc-status-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+/* ===== 6. Webhook URL Box, Proof Images, QR & Cards ===== */
+.rc-webhook-code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.rc-webhook-code {
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d9e6df;
+    border-radius: 8px;
+    background: #f4f8f6;
+    color: #123c35;
+    font-size: 12px;
+    overflow-x: auto;
+    white-space: nowrap;
+}
+
+.rc-copy-btn {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    border: 1px solid #cfdfd7;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c7561;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.rc-copy-btn:hover {
+    background: #eaf5f0;
+}
+
+.rc-detail-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+}
+
+.rc-detail-list dd {
+    font-size: 13px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.rc-detail-list code {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #f3f7f5;
+    color: #123c35;
+    font-size: 12px;
+    overflow-x: auto;
+    word-break: break-all;
+}
+
+.rc-reminder-settings {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.rc-reminder-settings > div {
+    flex: 1 1 240px;
+    min-width: 0;
+}
+
+.rc-reminder-setting-form {
+    max-width: 100%;
+}
+
+.rc-pending-payment-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+
+.rc-payment-proof-link {
+    justify-self: start;
+}
+
+.rc-payment-proof-image {
+    width: 100%;
+    max-width: 420px;
+    max-height: 280px;
+    height: auto;
+    object-fit: contain;
+}
+
+.rc-invoice-history-heading,
+.rc-member-record-heading,
+.rc-contract-members-heading,
+.rc-member-row,
+.rc-notification-item {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+}
+
+.rc-invoice-history-heading > div,
+.rc-member-record-heading > div,
+.rc-contract-members-heading > div,
+.rc-member-row > div,
+.rc-notification-item > div {
+    min-width: 0;
+    flex: 1 1 200px;
+    overflow-wrap: anywhere;
+}
+
+.rc-payment-history-list > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    font-size: 12px;
+}
+
+.rc-payment-history-list > div a {
+    grid-column: 1 / -1;
+    justify-self: start;
+}
+
+.rc-invoice-qr {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.rc-invoice-qr img {
+    width: 132px;
+    height: 132px;
+    flex: 0 0 132px;
+}
+
+.rc-invoice-qr > div {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.rc-service-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.rc-service-card:hover {
+    border-color: var(--rc-border-strong);
+    box-shadow: var(--rc-card-shadow-hover);
+}
+
+.rc-service-card-heading {
+    min-width: 0;
+}
+
+.rc-service-card-heading > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.rc-service-card-heading h2 {
+    font-size: 15px;
+    line-height: 1.3;
+}
+
+.rc-service-card > p {
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.rc-service-price-list {
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.rc-property-card {
+    min-width: 0;
+    border-radius: 14px;
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.rc-property-card:hover {
+    border-color: var(--rc-border-strong);
+    box-shadow: var(--rc-card-shadow-hover);
+}
+
+.rc-property-card h2,
+.rc-property-card > p {
+    overflow-wrap: anywhere;
+}
+
+.rc-property-meta span {
+    font-size: 11px;
+    padding: 4px 8px;
+}
+
+.rc-billing-summary {
+    flex-wrap: wrap;
+}
+
+.rc-billing-summary-copy {
+    flex: 1 1 200px;
+}
+
+.rc-billing-summary-copy > span:last-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rc-contract-actions {
+    margin: 4px 8px 0 0;
+}
+
+/* Scrollable long lists inside cards */
+.rc-scroll-list {
+    max-height: min(65vh, 620px);
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+/* ===== 7. Modals: Always Scroll Safely on Short Screens ===== */
+.rc-modal .modal-dialog {
+    width: calc(100% - 20px);
+    max-width: 620px;
+    margin: 12px auto;
+}
+
+.rc-modal .modal-content {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    border-radius: 16px;
+}
+
+.rc-modal .modal-header {
+    flex: 0 0 auto;
+    padding: 18px 20px 14px;
+}
+
+.rc-modal .modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 16px 20px 20px;
+}
+
+.rc-modal-actions {
+    flex-wrap: wrap;
+}
+
+/* ===== 8. Responsive Breakpoints (Mobile, Tablet, Desktop) ===== */
+
+/* Very small phones (< 400px) */
+@media (max-width: 399px) {
+    .rc-stat-grid,
+    .rc-member-stats,
+    .rc-quick-action-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rc-app-header {
+        padding: 8px 10px;
+        gap: 6px;
+    }
+
+    .rc-logout {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .rc-heading-actions .btn {
+        width: 100%;
+    }
+}
+
+/* Mobile (< 576px) */
+@media (max-width: 575px) {
+    .rc-invoice-qr {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .rc-invoice-qr img {
+        width: 148px;
+        height: 148px;
+        flex-basis: auto;
+    }
+
+    .rc-webhook-code-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .rc-copy-btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .rc-reminder-setting-form,
+    .rc-invoice-filter {
+        width: 100%;
+    }
+
+    .rc-reminder-setting-form .form-control,
+    .rc-invoice-filter .form-control,
+    .rc-invoice-filter label {
+        flex: 1 1 120px;
+        min-width: 0;
+        width: 100%;
+    }
+
+    .rc-modal-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .rc-data-table,
+    .rc-member-table {
+        min-width: 600px;
+    }
+
+    .rc-table-wrap,
+    .rc-member-table-wrap {
+        max-height: 55vh;
+    }
+
+    .rc-heading-actions .btn {
+        flex: 1 1 auto;
+    }
+}
+
+/* Tablet Portrait (576px - 991px) */
+@media (min-width: 576px) and (max-width: 991px) {
+    .rc-stat-grid,
+    .rc-owner-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-property-grid,
+    .rc-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-pending-payment-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .rc-payment-proof-link {
+        justify-self: end;
+    }
+
+    .rc-payment-history-list > div {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .rc-payment-history-list > div a {
+        grid-column: auto;
+    }
+}
+
+/* Small Desktop / Tablet Landscape (992px - 1279px) */
+@media (min-width: 992px) {
+    .rc-sidebar {
+        width: 240px;
+        transform: none;
+    }
+
+    .rc-app-main {
+        margin-left: 240px;
+    }
+
+    .rc-app-header {
+        padding: 10px 26px;
+    }
+
+    .rc-app-content {
+        padding: 26px 26px 12px;
+    }
+
+    .rc-pending-payment-card {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .rc-payment-proof-link {
+        justify-self: end;
+    }
+
+    .rc-payment-history-list > div {
+        grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+
+    .rc-payment-history-list > div a {
+        grid-column: auto;
+    }
+
+    /* Keep 2 columns on 992-1279px so cards never feel cramped */
+    .rc-property-grid,
+    .rc-service-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .rc-overview-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+        gap: 18px;
+    }
+
+    .rc-modal .modal-dialog {
+        margin: 28px auto;
+    }
+}
+
+/* Wide Desktop (>= 1280px) */
+@media (min-width: 1280px) {
+    .rc-sidebar {
+        width: 252px;
+    }
+
+    .rc-app-main {
+        margin-left: 252px;
+    }
+
+    .rc-property-grid,
+    .rc-service-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .rc-app-content {
+        padding: 30px 34px 16px;
+    }
+}

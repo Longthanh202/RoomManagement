@@ -168,6 +168,10 @@
     <Compile Include="Controllers\EmployeeController.cs" />
     <Compile Include="Controllers\OwnerController.cs" />
     <Compile Include="Controllers\PaymentWebhookController.cs" />
+    <Compile Include="Controllers\Api\MobileApiBaseController.cs" />
+    <Compile Include="Controllers\Api\MobileAuthApiController.cs" />
+    <Compile Include="Controllers\Api\OwnerMobileApiController.cs" />
+    <Compile Include="Controllers\Api\EmployeeMobileApiController.cs" />
     <Compile Include="Controllers\ResidentController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -176,6 +180,7 @@
     <Compile Include="Helpers\DecimalModelBinder.cs" />
     <Compile Include="Helpers\MessageCatalog.cs" />
     <Compile Include="Helpers\VietQrHelper.cs" />
+    <Compile Include="Helpers\JwtTokenHelper.cs" />
     <Compile Include="Helpers\DisplayLabels.cs" />
     <Compile Include="Helpers\PaymentProofStorage.cs" />
     <Compile Include="Models\Saas\SaasDbContext.cs" />
@@ -383,6 +388,7 @@
     <Content Include="Documents\Migration_ContractReminderSettings.sql" />
     <Content Include="Documents\insert-role.sql" />
     <Content Include="Documents\UpgradeSubscriptionAndBankWebhook.sql" />
+    <Content Include="Documents\MobileApiSpec.md" />
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />
