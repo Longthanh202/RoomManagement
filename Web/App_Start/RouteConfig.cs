@@ -366,6 +366,213 @@ namespace Web
                     action = "Sync"
                 });
 
+            // ===== MOBILE API v1: AUTH =====
+            routes.MapRoute("MobileApiAuthLogin", "api/v1/auth/login",
+                new { controller = "MobileAuthApi", action = "Login" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiAuthRegisterOwner", "api/v1/auth/register-owner",
+                new { controller = "MobileAuthApi", action = "RegisterOwner" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiAuthMe", "api/v1/auth/me",
+                new { controller = "MobileAuthApi", action = "Me" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiAuthCompleteOwnerProfile", "api/v1/auth/complete-owner-profile",
+                new { controller = "MobileAuthApi", action = "CompleteOwnerProfile" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiAuthChangePassword", "api/v1/auth/change-password",
+                new { controller = "MobileAuthApi", action = "ChangePassword" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiAuthNotificationRead", "api/v1/auth/notifications/{id}/read",
+                new { controller = "MobileAuthApi", action = "MarkNotificationRead" },
+                new { httpMethod = new HttpMethodConstraint("POST"), id = @"\d+" });
+
+            // ===== MOBILE API v1: OWNER =====
+            routes.MapRoute("MobileApiOwnerDashboard", "api/v1/owner/dashboard",
+                new { controller = "OwnerMobileApi", action = "Dashboard" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerProperties", "api/v1/owner/properties",
+                new { controller = "OwnerMobileApi", action = "Properties" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerCreateKhuTro", "api/v1/owner/khu-tro",
+                new { controller = "OwnerMobileApi", action = "CreateKhuTro" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerCreateDayTro", "api/v1/owner/day-tro",
+                new { controller = "OwnerMobileApi", action = "CreateDayTro" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerCreateFloor", "api/v1/owner/tang",
+                new { controller = "OwnerMobileApi", action = "CreateFloor" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerCreateRoom", "api/v1/owner/phong",
+                new { controller = "OwnerMobileApi", action = "CreateRoom" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerEmployeesGet", "api/v1/owner/employees",
+                new { controller = "OwnerMobileApi", action = "Employees" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerEmployeesPost", "api/v1/owner/employees",
+                new { controller = "OwnerMobileApi", action = "CreateEmployee" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerEmployeesAssign", "api/v1/owner/employees/assign",
+                new { controller = "OwnerMobileApi", action = "AssignEmployee" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerResidentsGet", "api/v1/owner/residents",
+                new { controller = "OwnerMobileApi", action = "Residents" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerResidentsPost", "api/v1/owner/residents",
+                new { controller = "OwnerMobileApi", action = "CreateResident" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerContracts", "api/v1/owner/contracts",
+                new { controller = "OwnerMobileApi", action = "Contracts" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerContractsStatus", "api/v1/owner/contracts/status",
+                new { controller = "OwnerMobileApi", action = "UpdateContractStatus" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerContractsMembersAdd", "api/v1/owner/contracts/members",
+                new { controller = "OwnerMobileApi", action = "AddRoomMember" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerContractsMembersEnd", "api/v1/owner/contracts/members/end",
+                new { controller = "OwnerMobileApi", action = "EndRoomMember" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerOccupancyHistory", "api/v1/owner/occupancy-history",
+                new { controller = "OwnerMobileApi", action = "OccupancyHistory" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerServicesGet", "api/v1/owner/services",
+                new { controller = "OwnerMobileApi", action = "Services" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerServicesPost", "api/v1/owner/services",
+                new { controller = "OwnerMobileApi", action = "CreateService" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerServicesPricing", "api/v1/owner/services/pricing",
+                new { controller = "OwnerMobileApi", action = "SetServicePrice" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerInvoicesGet", "api/v1/owner/invoices",
+                new { controller = "OwnerMobileApi", action = "Invoices" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerInvoicesPost", "api/v1/owner/invoices",
+                new { controller = "OwnerMobileApi", action = "GenerateInvoice" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerInvoicesConfirmManual", "api/v1/owner/invoices/confirm-manual",
+                new { controller = "OwnerMobileApi", action = "ConfirmInvoicePaymentManual" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerPaymentsPending", "api/v1/owner/payments/pending",
+                new { controller = "OwnerMobileApi", action = "PendingPayments" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerPaymentProof", "api/v1/owner/payments/{id}/proof",
+                new { controller = "OwnerMobileApi", action = "PaymentProof" },
+                new { httpMethod = new HttpMethodConstraint("GET"), id = @"\d+" });
+
+            routes.MapRoute("MobileApiOwnerPaymentConfirm", "api/v1/owner/payments/{id}/confirm",
+                new { controller = "OwnerMobileApi", action = "ConfirmPaymentProof" },
+                new { httpMethod = new HttpMethodConstraint("POST"), id = @"\d+" });
+
+            routes.MapRoute("MobileApiOwnerContractReminder", "api/v1/owner/settings/contract-reminder",
+                new { controller = "OwnerMobileApi", action = "SetContractReminder" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerNotifications", "api/v1/owner/notifications",
+                new { controller = "OwnerMobileApi", action = "Notifications" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerNotificationRead", "api/v1/owner/notifications/{id}/read",
+                new { controller = "OwnerMobileApi", action = "MarkNotificationRead" },
+                new { httpMethod = new HttpMethodConstraint("POST"), id = @"\d+" });
+
+            routes.MapRoute("MobileApiOwnerSubscriptions", "api/v1/owner/subscriptions",
+                new { controller = "OwnerMobileApi", action = "Subscriptions" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerSubscriptionsTrial", "api/v1/owner/subscriptions/trial",
+                new { controller = "OwnerMobileApi", action = "StartTrial" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerSubscriptionsOrderCreate", "api/v1/owner/subscriptions/orders",
+                new { controller = "OwnerMobileApi", action = "CreateSubscriptionOrder" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerSubscriptionsOrderCancel", "api/v1/owner/subscriptions/orders/{id}/cancel",
+                new { controller = "OwnerMobileApi", action = "CancelSubscriptionOrder" },
+                new { httpMethod = new HttpMethodConstraint("POST"), id = @"\d+" });
+
+            routes.MapRoute("MobileApiOwnerBankGet", "api/v1/owner/bank",
+                new { controller = "OwnerMobileApi", action = "BankSettings" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiOwnerBankPost", "api/v1/owner/bank",
+                new { controller = "OwnerMobileApi", action = "SaveBankAccount" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiOwnerBankSync", "api/v1/owner/bank/sync",
+                new { controller = "OwnerMobileApi", action = "SyncBank" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            // ===== MOBILE API v1: EMPLOYEE =====
+            routes.MapRoute("MobileApiEmployeeDashboard", "api/v1/employee/dashboard",
+                new { controller = "EmployeeMobileApi", action = "Dashboard" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeeRepairs", "api/v1/employee/repairs",
+                new { controller = "EmployeeMobileApi", action = "Repairs" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeeRepairsStatus", "api/v1/employee/repairs/status",
+                new { controller = "EmployeeMobileApi", action = "UpdateRepairStatus" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiEmployeeGuests", "api/v1/employee/guests",
+                new { controller = "EmployeeMobileApi", action = "Guests" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeeGuestsStatus", "api/v1/employee/guests/status",
+                new { controller = "EmployeeMobileApi", action = "UpdateGuestStatus" },
+                new { httpMethod = new HttpMethodConstraint("POST") });
+
+            routes.MapRoute("MobileApiEmployeeResidents", "api/v1/employee/residents",
+                new { controller = "EmployeeMobileApi", action = "Residents" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeeInvoices", "api/v1/employee/invoices",
+                new { controller = "EmployeeMobileApi", action = "Invoices" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeePaymentProof", "api/v1/employee/payments/{id}/proof",
+                new { controller = "EmployeeMobileApi", action = "PaymentProof" },
+                new { httpMethod = new HttpMethodConstraint("GET"), id = @"\d+" });
+
+            routes.MapRoute("MobileApiEmployeeNotifications", "api/v1/employee/notifications",
+                new { controller = "EmployeeMobileApi", action = "Notifications" },
+                new { httpMethod = new HttpMethodConstraint("GET") });
+
+            routes.MapRoute("MobileApiEmployeeNotificationRead", "api/v1/employee/notifications/{id}/read",
+                new { controller = "EmployeeMobileApi", action = "MarkNotificationRead" },
+                new { httpMethod = new HttpMethodConstraint("POST"), id = @"\d+" });
+
             routes.MapRoute(
                 name: "OwnerDashboard",
                 url: "owner",

@@ -47,3 +47,11 @@
 - Toàn hệ thống dùng chung **1 ngân hàng bắt buộc** cấu hình tại `dbo.CauHinhNganHangHeThong` (không gán cứng trong `Web.config`). Chủ trọ bắt buộc liên kết tài khoản thuộc đúng ngân hàng này trong mục **Ngân hàng & Webhook**.
 - **Webhook nhận giao dịch:** `POST /api/payment/webhook` (header `X-Api-Key` hoặc `Authorization: Bearer <key>` / `Apikey <key>` khớp `SHA-256` hex lưu trong `CauHinhNganHangHeThong.WebhookApiKeyHash`). Hỗ trợ payload đơn/mảng theo định dạng phổ biến (SePay, Casso, Direct Webhook). Tự động kích hoạt đơn mua gói (`PKG-...`) và gạch nợ hóa đơn phòng (`RC-...`) kèm chống xử lý trùng (`UNIQUE MaGiaoDichNganHang`).
 - **Chủ động gọi API đối soát (Pull):** Cấu hình `ApiEndpoint` và biến môi trường/appSettings `ApiKeyEnvName` trong `CauHinhNganHangHeThong`, sau đó gọi `POST /api/payment/sync` hoặc bấm **Đồng bộ API ngân hàng** trong mục **Ngân hàng & Webhook**.
+
+## Mobile App API v1 (Chủ trọ & Nhân viên)
+
+- Xác thực stateless bằng **JWT Bearer (HS256)** — không cần thêm package ngoài. Cấu hình biến môi trường `ROOMCARE_JWT_SECRET` hoặc `appSettings["JwtSecretKey"]` khi triển khai (`JwtExpireMinutes` mặc định 7 ngày).
+- Xem danh sách đầy đủ các endpoint tại `Web/Documents/MobileApiSpec.md`:
+  - Auth: `/api/v1/auth/...` (đăng nhập, đăng ký chủ trọ, hoàn thiện hồ sơ, đổi mật khẩu lần đầu, `/me`).
+  - Chủ trọ: `/api/v1/owner/...` (dashboard, khu/dãy/tầng/phòng, nhân viên, cư dân, hợp đồng, lịch sử cư trú, dịch vụ & giá, hóa đơn, duyệt chứng từ, gói dịch vụ & dùng thử, ngân hàng bắt buộc & đồng bộ webhook).
+  - Nhân viên: `/api/v1/employee/...` (dashboard phân quyền theo vai trò, sửa chữa, đăng ký khách, cư dân đang ở, hóa đơn, chứng từ, thông báo).
