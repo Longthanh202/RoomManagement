@@ -88,6 +88,14 @@ namespace Web.Repositories.OwnerRepository
                 Phong = rooms,
                 HopDong = contracts,
                 HopDongTinhTien = BuildContractBillingViews(activeBillingContracts),
+                HoaDon = _db.HoaDon
+                    .Include("Phong.Tang.DayTro.KhuTro")
+                    .Include("HopDong.CuDan")
+                    .Where(x => x.Phong.Tang.DayTro.KhuTro.ChuTroId == ownerId)
+                    .OrderByDescending(x => x.NgayLap)
+                    .ThenByDescending(x => x.Id)
+                    .Take(100)
+                    .ToList(),
                 LichSuCuTru = _db.LichSuCuTru
                     .Include("CuDan")
                     .Include("HopDong")

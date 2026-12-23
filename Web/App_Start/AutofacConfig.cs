@@ -1,4 +1,4 @@
-﻿using Autofac;
+using Autofac;
 using Autofac.Integration.Mvc;
 using System;
 using System.Collections.Generic;
@@ -7,13 +7,16 @@ using System.Reflection;
 using System.Web;
 using System.Web.Mvc;
 using Web.Models;
+using Web.Models.Saas;
 using Web.Repositories.EmployeeRepository;
 using Web.Repositories.OwnerRepository;
 using Web.Repositories.ResidentRepository;
 using Web.Repositories.TaiKhoanRepository;
 using Web.Services.EmployeeService;
 using Web.Services.OwnerService;
+using Web.Services.PaymentWebhookService;
 using Web.Services.ResidentService;
+using Web.Services.SubscriptionService;
 using Web.Services.TaiKhoanService;
 
 namespace Web.App_Start
@@ -31,6 +34,10 @@ namespace Web.App_Start
 
             // Đăng ký DbContext
             builder.RegisterType<QuanLyPhongTroEntities>()
+                .AsSelf()
+                .InstancePerRequest();
+
+            builder.RegisterType<SaasDbContext>()
                 .AsSelf()
                 .InstancePerRequest();
 
@@ -66,6 +73,14 @@ namespace Web.App_Start
 
             builder.RegisterType<EmployeeService>()
                 .As<IEmployeeService>()
+                .InstancePerRequest();
+
+            builder.RegisterType<SubscriptionService>()
+                .As<ISubscriptionService>()
+                .InstancePerRequest();
+
+            builder.RegisterType<PaymentWebhookService>()
+                .As<IPaymentWebhookService>()
                 .InstancePerRequest();
 
             // Build Container

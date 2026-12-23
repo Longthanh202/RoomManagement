@@ -74,5 +74,6 @@ namespace Web.Models
         public virtual DbSet<Xe> Xe { get; set; }
         public virtual DbSet<XePhong> XePhong { get; set; }
         public virtual DbSet<YeuCauSuaChua> YeuCauSuaChua { get; set; }
+        public virtual DbSet<CauHinhNhacHopDong> CauHinhNhacHopDong { get; set; }
     }
 }

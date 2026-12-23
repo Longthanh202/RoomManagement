@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -247,6 +247,78 @@ namespace Web
                 {
                     controller = "Owner",
                     action = "MarkNotificationRead"
+                });
+
+            routes.MapRoute(
+                name: "OwnerStartTrial",
+                url: "owner/goi-dich-vu/dung-thu",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "StartTrial"
+                });
+
+            routes.MapRoute(
+                name: "OwnerCreateSubscriptionOrder",
+                url: "owner/goi-dich-vu/mua",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "CreateSubscriptionOrder"
+                });
+
+            routes.MapRoute(
+                name: "OwnerCancelSubscriptionOrder",
+                url: "owner/goi-dich-vu/huy",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "CancelSubscriptionOrder"
+                });
+
+            routes.MapRoute(
+                name: "OwnerSaveBankAccount",
+                url: "owner/ngan-hang/save",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "SaveBankAccount"
+                });
+
+            routes.MapRoute(
+                name: "OwnerConfirmInvoicePayment",
+                url: "owner/hoa-don/xac-nhan-thanh-toan",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "ConfirmInvoicePayment"
+                });
+
+            routes.MapRoute(
+                name: "OwnerSyncBankTransactions",
+                url: "owner/ngan-hang/doi-soat",
+                defaults: new
+                {
+                    controller = "Owner",
+                    action = "SyncBankTransactions"
+                });
+
+            routes.MapRoute(
+                name: "PaymentWebhookReceive",
+                url: "api/payment/webhook",
+                defaults: new
+                {
+                    controller = "PaymentWebhook",
+                    action = "Receive"
+                });
+
+            routes.MapRoute(
+                name: "PaymentWebhookSync",
+                url: "api/payment/sync",
+                defaults: new
+                {
+                    controller = "PaymentWebhook",
+                    action = "Sync"
                 });
 
             routes.MapRoute(

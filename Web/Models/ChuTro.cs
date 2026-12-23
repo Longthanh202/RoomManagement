@@ -33,5 +33,6 @@ namespace Web.Models
         public virtual ICollection<KhuTro> KhuTro { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<NhanVien> NhanVien { get; set; }
+        public virtual CauHinhNhacHopDong CauHinhNhacHopDong { get; set; }
     }
 }

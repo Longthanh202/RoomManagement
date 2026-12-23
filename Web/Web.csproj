@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\EntityFramework.6.5.2\build\EntityFramework.props" Condition="Exists('..\packages\EntityFramework.6.5.2\build\EntityFramework.props')" />
   <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
@@ -167,6 +167,7 @@
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\EmployeeController.cs" />
     <Compile Include="Controllers\OwnerController.cs" />
+    <Compile Include="Controllers\PaymentWebhookController.cs" />
     <Compile Include="Controllers\ResidentController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -174,10 +175,16 @@
     <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\DecimalModelBinder.cs" />
     <Compile Include="Helpers\MessageCatalog.cs" />
+    <Compile Include="Helpers\VietQrHelper.cs" />
+    <Compile Include="Models\Saas\SaasDbContext.cs" />
+    <Compile Include="Models\Saas\SaasEntities.cs" />
     <Compile Include="Models\BangGiaDichVu.cs">
       <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\BanGiaoThietBi.cs">
+      <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Models\CauHinhNhacHopDong.cs">
       <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
     <Compile Include="Models\ChiPhiPhong.cs">
@@ -330,6 +337,7 @@
     <Compile Include="Models\ViewModel\ChangePasswordViewModel.cs" />
     <Compile Include="Models\ViewModel\RegisterOwnerViewModel.cs" />
     <Compile Include="Models\ViewModel\MemberPortalViewModels.cs" />
+    <Compile Include="Models\ViewModel\SubscriptionAndBankViewModels.cs" />
     <Compile Include="Models\Xe.cs">
       <DependentUpon>QuanLyPhongTroEntities.tt</DependentUpon>
     </Compile>
@@ -356,6 +364,10 @@
     <Compile Include="Services\ResidentService\ResidentService.cs" />
     <Compile Include="Services\EmployeeService\IEmployeeService.cs" />
     <Compile Include="Services\EmployeeService\EmployeeService.cs" />
+    <Compile Include="Services\SubscriptionService\ISubscriptionService.cs" />
+    <Compile Include="Services\SubscriptionService\SubscriptionService.cs" />
+    <Compile Include="Services\PaymentWebhookService\IPaymentWebhookService.cs" />
+    <Compile Include="Services\PaymentWebhookService\PaymentWebhookService.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Content\bootstrap-theme.css" />
@@ -366,6 +378,7 @@
     <Content Include="Documents\mermaid-diagram.png" />
     <Content Include="Documents\QuanLyPhongTro_SQLServer.sql" />
     <Content Include="Documents\insert-role.sql" />
+    <Content Include="Documents\UpgradeSubscriptionAndBankWebhook.sql" />
     <Content Include="favicon.ico" />
     <Content Include="fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Global.asax" />

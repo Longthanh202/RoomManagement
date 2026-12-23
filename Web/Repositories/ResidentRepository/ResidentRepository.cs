@@ -2,18 +2,24 @@ using System;
 using System.Configuration;
 using System.Data.Entity;
 using System.Linq;
+using Web.Helpers;
 using Web.Models;
 using Web.Models.ViewModel;
+using Web.Services.SubscriptionService;
 
 namespace Web.Repositories.ResidentRepository
 {
     public class ResidentRepository : IResidentRepository
     {
         private readonly QuanLyPhongTroEntities _db;
+        private readonly ISubscriptionService _subscriptionService;
 
-        public ResidentRepository(QuanLyPhongTroEntities db)
+        public ResidentRepository(
+            QuanLyPhongTroEntities db,
+            ISubscriptionService subscriptionService)
         {
             _db = db;
+            _subscriptionService = subscriptionService;
         }
 
         public ResidentDashboardViewModel GetDashboard(string username)
@@ -142,22 +148,40 @@ namespace Web.Repositories.ResidentRepository
 
             var invoices = _db.HoaDon
                 .Include("ChiTietHoaDon.DichVu")
-                .Include("Phong")
+                .Include("Phong.Tang.DayTro.KhuTro")
                 .Where(x => contractIds.Contains(x.HopDongId))
                 .OrderByDescending(x => x.NgayLap)
                 .Take(50)
                 .ToList();
-            var bankCode = ConfigurationManager.AppSettings["VietQrBankCode"];
-            var accountNumber = ConfigurationManager.AppSettings["VietQrAccountNumber"];
-            var accountName = ConfigurationManager.AppSettings["VietQrAccountName"];
+            var fallbackBankCode = ConfigurationManager.AppSettings["VietQrBankCode"];
+            var fallbackAccountNumber = ConfigurationManager.AppSettings["VietQrAccountNumber"];
+            var fallbackAccountName = ConfigurationManager.AppSettings["VietQrAccountName"];
+
+            string displayBankCode = fallbackBankCode;
+            string displayAccountNumber = fallbackAccountNumber;
+            string displayAccountName = fallbackAccountName;
+            if (currentRoom != null)
+            {
+                string ownerBank, ownerAccNum, ownerAccName;
+                if (_subscriptionService.GetOwnerBankAccountForQr(
+                    currentRoom.Phong.Tang.DayTro.KhuTro.ChuTroId,
+                    out ownerBank,
+                    out ownerAccNum,
+                    out ownerAccName))
+                {
+                    displayBankCode = ownerBank;
+                    displayAccountNumber = ownerAccNum;
+                    displayAccountName = ownerAccName;
+                }
+            }
 
             var dashboard = new ResidentDashboardViewModel
             {
                 HoTen = resident.HoTen,
                 TenDangNhap = account.TenDangNhap,
-                PaymentQrBankCode = bankCode,
-                PaymentQrAccountNumber = accountNumber,
-                PaymentQrAccountName = accountName,
+                PaymentQrBankCode = displayBankCode,
+                PaymentQrAccountNumber = displayAccountNumber,
+                PaymentQrAccountName = displayAccountName,
                 YeuCauDoiMatKhau = account.YeuCauDoiMatKhau,
                 CoHopDongHienTai = currentContracts.Count > 0,
                 HopDong = residentContracts,
@@ -167,14 +191,33 @@ namespace Web.Repositories.ResidentRepository
                     .OrderByDescending(x => x.NgayVao)
                     .Take(50)
                     .ToList(),
-                HoaDon = invoices.Select(x => new ResidentInvoiceViewModel
+                HoaDon = invoices.Select(x =>
                 {
-                    HoaDon = x,
-                    PaymentQrUrl = BuildPaymentQrUrl(
-                        x,
-                        bankCode,
-                        accountNumber,
-                        accountName)
+                    string qrBank = fallbackBankCode;
+                    string qrAcc = fallbackAccountNumber;
+                    string qrName = fallbackAccountName;
+                    string ownerBank, ownerAccNum, ownerAccName;
+                    if (_subscriptionService.GetOwnerBankAccountForQr(
+                        x.Phong.Tang.DayTro.KhuTro.ChuTroId,
+                        out ownerBank,
+                        out ownerAccNum,
+                        out ownerAccName))
+                    {
+                        qrBank = ownerBank;
+                        qrAcc = ownerAccNum;
+                        qrName = ownerAccName;
+                    }
+
+                    return new ResidentInvoiceViewModel
+                    {
+                        HoaDon = x,
+                        PaymentQrUrl = VietQrHelper.BuildQrUrl(
+                            qrBank,
+                            qrAcc,
+                            qrName,
+                            x.ConNo.GetValueOrDefault(),
+                            x.MaHoaDon)
+                    };
                 }).ToList(),
                 DichVuGia = serviceRates
                     .OrderBy(x => x.TenKhuTro)
@@ -319,29 +362,6 @@ namespace Web.Repositories.ResidentRepository
                 .OrderByDescending(x => x.ThongBao.NgayTao)
                 .Take(20)
                 .ToList();
-        }
-
-        private static string BuildPaymentQrUrl(
-            HoaDon invoice,
-            string bankCode,
-            string accountNumber,
-            string accountName)
-        {
-            if (invoice.ConNo.GetValueOrDefault() <= 0 ||
-                string.IsNullOrWhiteSpace(bankCode) ||
-                string.IsNullOrWhiteSpace(accountNumber) ||
-                string.IsNullOrWhiteSpace(accountName))
-            {
-                return null;
-            }
-
-            return "https://img.vietqr.io/image/" +
-                Uri.EscapeDataString(bankCode.Trim()) + "-" +
-                Uri.EscapeDataString(accountNumber.Trim()) +
-                "-compact2.png?amount=" +
-                decimal.ToInt64(decimal.Round(invoice.ConNo.Value, 0)) +
-                "&addInfo=" + Uri.EscapeDataString(invoice.MaHoaDon) +
-                "&accountName=" + Uri.EscapeDataString(accountName.Trim());
         }
 
         private static string Clean(string value)

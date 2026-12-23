@@ -6,7 +6,7 @@ namespace Web.Services.OwnerService
     {
         bool IsOwnerActive(string username);
 
-        OwnerDashboardViewModel GetDashboard(string username);
+        OwnerDashboardViewModel GetDashboard(string username, string webhookUrl = null);
 
         string CreateKhuTro(string username, CreateKhuTroViewModel model);
         string CreateDayTro(string username, CreateDayTroViewModel model);

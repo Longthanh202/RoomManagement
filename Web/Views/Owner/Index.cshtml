@@ -1,4 +1,4 @@
-﻿@using System.Linq
+@using System.Linq
 @using System.Collections.Generic
 @model Web.Models.ViewModel.OwnerDashboardViewModel
 @{
@@ -40,6 +40,8 @@
                 <button type="button" data-panel-target="billing"><span>▧</span>Hóa đơn</button>
                 <button type="button" data-panel-target="occupancy"><span>◷</span>Lịch sử cư trú</button>
                 <button type="button" data-panel-target="services"><span>◇</span>Dịch vụ & giá</button>
+                <button type="button" data-panel-target="subscriptions"><span>★</span>Gói dịch vụ</button>
+                <button type="button" data-panel-target="bank"><span>⇄</span>Ngân hàng & Webhook</button>
             </nav>
             <div class="rc-sidebar-bottom">
                 <span class="rc-sidebar-caption">ROOMCARE · 2026</span>
@@ -97,6 +99,33 @@
                         <article class="rc-stat-card"><span class="rc-stat-icon rc-icon-orange">⌂</span><div><span class="rc-stat-label">Phòng trống</span><strong>@Model.SoPhongTrong</strong></div><span class="rc-stat-note">sẵn sàng cho thuê</span></article>
                         <article class="rc-stat-card"><span class="rc-stat-icon rc-icon-purple">♙</span><div><span class="rc-stat-label">Cư dân</span><strong>@Model.SoCuDan</strong></div><span class="rc-stat-note">đã ghi nhận</span></article>
                     </div>
+
+                    @if (Model.GoiSuDung != null)
+                    {
+                        <section class="rc-surface" style="margin-bottom:20px;">
+                            <div class="rc-section-heading">
+                                <div>
+                                    <span class="rc-eyebrow">GÓI SỬ DỤNG HIỆN TẠI</span>
+                                    <h2>@Model.GoiSuDung.TenGoi
+                                        <span class="rc-status-pill @(Model.GoiSuDung.TrangThai == "HetHan" ? "is-inactive" : Model.GoiSuDung.TrangThai == "DangDungThu" ? "is-pending" : "is-active")" style="margin-left:8px;vertical-align:middle;">
+                                            @(Model.GoiSuDung.TrangThai == "DangDungThu" ? "Đang dùng thử" : Model.GoiSuDung.TrangThai == "HetHan" ? "Hết hạn" : Model.GoiSuDung.LoaiDangKy == "MienPhi" ? "Miễn phí" : "Đang hiệu lực")
+                                        </span>
+                                    </h2>
+                                    <p>
+                                        Đã tạo <strong>@Model.GoiSuDung.SoPhongHienTai</strong> / <strong>@(Model.GoiSuDung.SoPhongToiDa.HasValue ? Model.GoiSuDung.SoPhongToiDa.Value + " phòng" : "Không giới hạn")</strong>
+                                        @if (Model.GoiSuDung.NgayKetThuc.HasValue)
+                                        {
+                                            <span> · Hết hạn @Model.GoiSuDung.NgayKetThuc.Value.ToString("dd/MM/yyyy") (@(Model.GoiSuDung.SoNgayConLai ?? 0) ngày còn lại)</span>
+                                        }
+                                    </p>
+                                </div>
+                                <div class="rc-heading-actions">
+                                    <button class="btn rc-btn-secondary" type="button" data-panel-target="bank">Cấu hình ngân hàng</button>
+                                    <button class="btn rc-btn-primary" type="button" data-panel-target="subscriptions">Quản lý gói →</button>
+                                </div>
+                            </div>
+                        </section>
+                    }
 
                     <div class="rc-overview-grid">
                         <section class="rc-surface">
@@ -370,7 +399,43 @@
                 </section>
 
                 <section class="rc-workspace-panel" id="panel-billing">
-                    <div class="rc-page-heading"><div><span class="rc-eyebrow">THU TIỀN</span><h1>Lập hóa đơn tháng</h1><p>Chốt chỉ số, cập nhật số lượng dịch vụ theo thực tế và gửi thông báo cho cư dân.</p></div></div>
+                    <div class="rc-page-heading"><div><span class="rc-eyebrow">THU TIỀN</span><h1>Hóa đơn & thanh toán</h1><p>Chốt chỉ số, lập hóa đơn tháng, theo dõi trạng thái đối soát tự động hoặc xác nhận thanh toán thủ công.</p></div></div>
+                    <section class="rc-surface">
+                        <div class="rc-section-heading"><div><span class="rc-eyebrow">DANH SÁCH</span><h2>Hóa đơn đã lập</h2></div><button class="btn rc-btn-secondary" type="button" data-panel-target="bank">Xem nhật ký webhook →</button></div>
+                        @if (Model.HoaDon == null || Model.HoaDon.Count == 0)
+                        {
+                            <div class="rc-empty-state"><strong>Chưa có hóa đơn</strong><span>Lập hóa đơn đầu tiên ở bên dưới.</span></div>
+                        }
+                        else
+                        {
+                            <div class="rc-table-wrap">
+                                <table class="rc-data-table">
+                                    <thead><tr><th>Mã hóa đơn</th><th>Phòng / Cư dân</th><th>Ngày lập / Hạn</th><th>Tổng tiền</th><th>Đã thu</th><th>Còn nợ</th><th>Trạng thái</th><th></th></tr></thead>
+                                    <tbody>
+                                        @foreach (var inv in Model.HoaDon)
+                                        {
+                                            var conNo = inv.TongThanhToan - inv.DaThanhToan;
+                                            <tr>
+                                                <td><strong>@inv.MaHoaDon</strong></td>
+                                                <td>@inv.Phong.MaPhong<small>@(inv.HopDong != null && inv.HopDong.CuDan != null ? inv.HopDong.CuDan.HoTen : "—")</small></td>
+                                                <td>@inv.NgayLap.ToString("dd/MM/yyyy")<small>Hạn @inv.HanThanhToan.ToString("dd/MM/yyyy")</small></td>
+                                                <td>@inv.TongThanhToan.ToString("N0") ₫</td>
+                                                <td>@inv.DaThanhToan.ToString("N0") ₫</td>
+                                                <td><strong>@conNo.ToString("N0") ₫</strong></td>
+                                                <td><span class="rc-status-pill @(conNo <= 0 ? "is-active" : inv.DaThanhToan > 0 ? "is-pending" : "is-inactive")">@(conNo <= 0 ? "Đã thanh toán" : inv.DaThanhToan > 0 ? "Thanh toán một phần" : "Chưa thanh toán")</span></td>
+                                                <td>
+                                                    @if (conNo > 0)
+                                                    {
+                                                        <button class="rc-text-button" type="button" data-toggle="modal" data-target="#confirmInvoicePaymentModal" data-invoice-id="@inv.Id" data-invoice-code="@inv.MaHoaDon" data-invoice-remaining="@conNo.ToString("0")">Xác nhận thu</button>
+                                                    }
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </section>
                     @if (Model.HopDongTinhTien.Count == 0)
                     {
                         <section class="rc-surface"><div class="rc-empty-state"><strong>Chưa có hợp đồng đang hiệu lực</strong><span>Hợp đồng cần được duyệt trước khi lập hóa đơn.</span></div></section>
@@ -473,6 +538,263 @@
                             </article>
                         }
                     </div>
+                </section>
+
+                <section class="rc-workspace-panel" id="panel-subscriptions">
+                    <div class="rc-page-heading">
+                        <div>
+                            <span class="rc-eyebrow">ĐĂNG KÝ & GIA HẠN</span>
+                            <h1>Gói dịch vụ & dùng thử</h1>
+                            <p>Dưới 10 phòng miễn phí trọn đời. Nâng cấp theo quy mô 10–20, 21–50 hoặc trên 50 phòng với chu kỳ 3, 6, 12, 24 tháng.</p>
+                        </div>
+                    </div>
+
+                    @if (Model.GoiSuDung != null)
+                    {
+                        <section class="rc-surface">
+                            <div class="rc-section-heading">
+                                <div>
+                                    <span class="rc-eyebrow">TRẠNG THÁI HIỆN TẠI</span>
+                                    <h2>@Model.GoiSuDung.TenGoi</h2>
+                                    <p>
+                                        Số phòng hiện tại: <strong>@Model.GoiSuDung.SoPhongHienTai</strong> /
+                                        <strong>@(Model.GoiSuDung.SoPhongToiDa.HasValue ? Model.GoiSuDung.SoPhongToiDa.Value + " phòng" : "Không giới hạn")</strong>
+                                        @if (Model.GoiSuDung.NgayKetThuc.HasValue)
+                                        {
+                                            <span> · Hiệu lực đến <strong>@Model.GoiSuDung.NgayKetThuc.Value.ToString("dd/MM/yyyy")</strong> (@(Model.GoiSuDung.SoNgayConLai ?? 0) ngày còn lại)</span>
+                                        }
+                                    </p>
+                                </div>
+                                <span class="rc-status-pill @(Model.GoiSuDung.TrangThai == "HetHan" ? "is-inactive" : Model.GoiSuDung.TrangThai == "DangDungThu" ? "is-pending" : "is-active")">
+                                    @(Model.GoiSuDung.TrangThai == "DangDungThu" ? "Đang dùng thử" : Model.GoiSuDung.TrangThai == "HetHan" ? "Đã hết hạn" : Model.GoiSuDung.LoaiDangKy == "MienPhi" ? "Miễn phí" : "Đang hiệu lực")
+                                </span>
+                            </div>
+                        </section>
+
+                        <div class="rc-service-grid">
+                            @foreach (var plan in Model.GoiSuDung.DanhSachGoi)
+                            {
+                                var isCurrent = Model.GoiSuDung.MaGoi == plan.MaGoi;
+                                <article class="rc-surface rc-service-card">
+                                    <div class="rc-service-card-heading">
+                                        <span class="rc-panel-icon @(plan.LaGoiMienPhi ? "" : "rc-panel-icon-blue")">★</span>
+                                        <div>
+                                            <h2>@plan.TenGoi</h2>
+                                            <span>@(plan.SoPhongToiDa.HasValue ? plan.SoPhongToiThieu + " – " + plan.SoPhongToiDa.Value + " phòng" : "Từ " + plan.SoPhongToiThieu + " phòng trở lên")</span>
+                                        </div>
+                                    </div>
+                                    <p>@plan.MoTa</p>
+
+                                    @if (plan.LaGoiMienPhi)
+                                    {
+                                        <div class="rc-service-price-list">
+                                            <div><span>Chi phí</span><strong>0 ₫ / mãi mãi</strong></div>
+                                        </div>
+                                        if (isCurrent)
+                                        {
+                                            <span class="rc-status-pill is-active">Gói mặc định hiện tại</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (plan.ChoPhepDungThu && !Model.GoiSuDung.DaSuDungDungThu && Model.GoiSuDung.LoaiDangKy != "TraPhi")
+                                        {
+                                            using (Html.BeginRouteForm("OwnerStartTrial", new { }, FormMethod.Post, new { style = "margin-bottom:12px;" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="GoiDichVuId" value="@plan.Id" />
+                                                <button class="btn rc-btn-secondary rc-btn-block" type="submit">Dùng thử miễn phí @plan.SoNgayDungThu ngày</button>
+                                            }
+                                        }
+
+                                        if (plan.BangGiaGoiDichVu != null && plan.BangGiaGoiDichVu.Count > 0)
+                                        {
+                                            using (Html.BeginRouteForm("OwnerCreateSubscriptionOrder", new { }, FormMethod.Post, new { @class = "rc-modal-form" }))
+                                            {
+                                                @Html.AntiForgeryToken()
+                                                <label for="plan-cycle-@plan.Id">Chọn chu kỳ thanh toán</label>
+                                                <select id="plan-cycle-@plan.Id" name="BangGiaGoiDichVuId" class="form-control" required>
+                                                    @foreach (var price in plan.BangGiaGoiDichVu)
+                                                    {
+                                                        <option value="@price.Id">@price.TenChuKy — @price.GiaThanhToan.ToString("N0") ₫ @(price.PhanTramGiam > 0 ? "(Giảm " + price.PhanTramGiam.ToString("0") + "%)" : "")</option>
+                                                    }
+                                                </select>
+                                                <button class="btn rc-btn-primary rc-btn-block" type="submit" style="margin-top:8px;">@(isCurrent ? "Gia hạn gói" : "Mua gói & tạo mã QR")</button>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="rc-service-no-price">Chưa thiết lập chu kỳ giá cho gói này.</div>
+                                        }
+                                    }
+                                </article>
+                            }
+                        </div>
+
+                        <section class="rc-surface">
+                            <div class="rc-section-heading"><div><span class="rc-eyebrow">ĐƠN HÀNG</span><h2>Đơn mua gói của bạn</h2><p>Chuyển khoản đúng mã đơn hàng để webhook/API tự động kích hoạt hoặc gia hạn ngay.</p></div></div>
+                            @if (Model.GoiSuDung.DonMuaGoi == null || Model.GoiSuDung.DonMuaGoi.Count == 0)
+                            {
+                                <div class="rc-empty-state"><strong>Chưa có đơn mua gói</strong><span>Chọn gói và chu kỳ phía trên để tạo đơn thanh toán.</span></div>
+                            }
+                            else
+                            {
+                                <div class="rc-member-list">
+                                    @foreach (var item in Model.GoiSuDung.DonMuaGoi)
+                                    {
+                                        var order = item.DonHang;
+                                        <article class="rc-member-record">
+                                            <div class="rc-member-record-heading">
+                                                <div><strong>@order.MaDonHang · @order.GoiDichVu.TenGoi (@order.SoThang tháng)</strong><span>Tạo ngày @order.NgayTao.ToString("dd/MM/yyyy HH:mm") · Hạn @order.HanThanhToan.ToString("dd/MM/yyyy HH:mm")</span></div>
+                                                <span class="rc-status-pill @(order.TrangThai == "DaThanhToan" ? "is-active" : order.TrangThai == "ChoThanhToan" ? "is-pending" : "is-inactive")">@(order.TrangThai == "DaThanhToan" ? "Đã thanh toán" : order.TrangThai == "ChoThanhToan" ? "Chờ thanh toán" : "Đã hủy")</span>
+                                            </div>
+                                            <div class="rc-member-amount-row"><span>Số tiền cần thanh toán</span><strong>@order.SoTien.ToString("N0") ₫</strong></div>
+                                            @if (!string.IsNullOrWhiteSpace(order.MaGiaoDichNganHang))
+                                            {
+                                                <p class="rc-form-hint">Mã giao dịch ngân hàng: <strong>@order.MaGiaoDichNganHang</strong> · Thanh toán lúc @(order.NgayThanhToan.HasValue ? order.NgayThanhToan.Value.ToString("dd/MM/yyyy HH:mm") : "—")</p>
+                                            }
+                                            @if (!string.IsNullOrWhiteSpace(item.PaymentQrUrl))
+                                            {
+                                                <div class="rc-invoice-qr">
+                                                    <img src="@item.PaymentQrUrl" alt="Mã QR thanh toán đơn @order.MaDonHang" loading="lazy" />
+                                                    <div><strong>Quét mã VietQR thanh toán gói</strong><span>Nội dung chuyển khoản bắt buộc: <strong>@order.MaDonHang</strong></span><small>Hệ thống sẽ tự kích hoạt gói ngay khi nhận webhook/API từ ngân hàng bắt buộc.</small></div>
+                                                </div>
+                                            }
+                                            else if (order.TrangThai == "ChoThanhToan")
+                                            {
+                                                <p class="rc-form-hint">Quản trị viên chưa cập nhật số tài khoản nhận tiền gói trong bảng <code>CauHinhNganHangHeThong</code>.</p>
+                                            }
+                                            @if (order.TrangThai == "ChoThanhToan")
+                                            {
+                                                using (Html.BeginRouteForm("OwnerCancelSubscriptionOrder", new { }, FormMethod.Post, new { @class = "rc-inline-form", onsubmit = "return confirm('Hủy đơn mua gói này?');" }))
+                                                {
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="orderId" value="@order.Id" />
+                                                    <button class="rc-text-button rc-danger-button" type="submit">Hủy đơn</button>
+                                                }
+                                            }
+                                        </article>
+                                    }
+                                </div>
+                            }
+                        </section>
+
+                        <section class="rc-surface">
+                            <div class="rc-section-heading"><div><span class="rc-eyebrow">LỊCH SỬ</span><h2>Lịch sử đăng ký & dùng thử</h2></div></div>
+                            @if (Model.GoiSuDung.LichSuGoi == null || Model.GoiSuDung.LichSuGoi.Count == 0)
+                            {
+                                <div class="rc-empty-state"><strong>Chưa có lịch sử gói trả phí / dùng thử</strong><span>Hiện bạn đang dùng gói miễn phí dưới 10 phòng.</span></div>
+                            }
+                            else
+                            {
+                                <div class="rc-table-wrap">
+                                    <table class="rc-data-table">
+                                        <thead><tr><th>Gói</th><th>Loại</th><th>Hạn mức</th><th>Hiệu lực</th><th>Giá</th><th>Trạng thái</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var sub in Model.GoiSuDung.LichSuGoi)
+                                            {
+                                                <tr>
+                                                    <td><strong>@sub.GoiDichVu.TenGoi</strong><small>@sub.GhiChu</small></td>
+                                                    <td>@(sub.LoaiDangKy == "DungThu" ? "Dùng thử" : sub.LoaiDangKy == "TraPhi" ? "Trả phí" : "Miễn phí")</td>
+                                                    <td>@(sub.SoPhongToiDa.HasValue ? sub.SoPhongToiDa.Value + " phòng" : "Không giới hạn")</td>
+                                                    <td>@sub.NgayBatDau.ToString("dd/MM/yyyy")<small>đến @(sub.NgayKetThuc.HasValue ? sub.NgayKetThuc.Value.ToString("dd/MM/yyyy") : "∞")</small></td>
+                                                    <td>@sub.GiaDaMua.ToString("N0") ₫</td>
+                                                    <td><span class="rc-status-pill @(sub.TrangThai == "DangHieuLuc" ? "is-active" : sub.TrangThai == "DangDungThu" ? "is-pending" : "is-inactive")">@sub.TrangThai</span></td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </section>
+                    }
+                </section>
+
+                <section class="rc-workspace-panel" id="panel-bank">
+                    <div class="rc-page-heading">
+                        <div>
+                            <span class="rc-eyebrow">THANH TOÁN TỰ ĐỘNG</span>
+                            <h1>Ngân hàng bắt buộc & Webhook/API</h1>
+                            <p>Toàn hệ thống sử dụng chung một ngân hàng bắt buộc để đảm bảo chuẩn đối soát webhook và tự động gạch nợ hóa đơn.</p>
+                        </div>
+                        @using (Html.BeginRouteForm("OwnerSyncBankTransactions", new { }, FormMethod.Post, new { @class = "rc-inline-form" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button class="btn rc-btn-secondary" type="submit">↻ Đồng bộ API ngân hàng</button>
+                        }
+                    </div>
+
+                    @if (Model.CauHinhNganHang == null || Model.CauHinhNganHang.NganHangBatBuoc == null)
+                    {
+                        <section class="rc-surface"><div class="rc-empty-state"><strong>Hệ thống chưa cấu hình ngân hàng bắt buộc</strong><span>Chạy script <code>Web/Documents/UpgradeSubscriptionAndBankWebhook.sql</code> để khởi tạo bảng cấu hình ngân hàng.</span></div></section>
+                    }
+                    else
+                    {
+                        var bankCfg = Model.CauHinhNganHang.NganHangBatBuoc;
+                        var linkedAcc = Model.CauHinhNganHang.TaiKhoanHienTai;
+                        <div class="rc-overview-grid">
+                            <section class="rc-surface">
+                                <div class="rc-section-heading"><div><span class="rc-eyebrow">QUY ĐỊNH HỆ THỐNG</span><h2>Ngân hàng bắt buộc</h2></div><span class="rc-status-pill is-active">@bankCfg.MaNganHang</span></div>
+                                <dl class="rc-detail-list">
+                                    <dt>Ngân hàng áp dụng</dt><dd><strong>@bankCfg.TenNganHang</strong></dd>
+                                    <dt>Mã ngân hàng VietQR</dt><dd>@bankCfg.MaNganHang</dd>
+                                    <dt>Nền tảng Webhook/API</dt><dd>@(string.IsNullOrWhiteSpace(bankCfg.TenNhaCungCapWebhook) ? "Direct Webhook / API" : bankCfg.TenNhaCungCapWebhook)</dd>
+                                    <dt>Webhook URL</dt><dd><code>@Model.CauHinhNganHang.WebhookUrl</code></dd>
+                                    <dt>Tự động đối soát</dt><dd>@(bankCfg.ChoPhepTuDongDoiSoat ? "Đang bật" : "Đang tắt")</dd>
+                                    <dt>API chủ động (Pull)</dt><dd>@(string.IsNullOrWhiteSpace(bankCfg.ApiEndpoint) ? "Chưa cấu hình ApiEndpoint" : bankCfg.ApiEndpoint)</dd>
+                                </dl>
+                                <p class="rc-form-hint">@bankCfg.GhiChu</p>
+                            </section>
+
+                            <section class="rc-surface">
+                                <div class="rc-section-heading"><div><span class="rc-eyebrow">TÀI KHOẢN CỦA BẠN</span><h2>Liên kết tài khoản nhận tiền</h2><p>Không thể chọn ngân hàng khác ngoài <strong>@bankCfg.MaNganHang</strong>.</p></div></div>
+                                @using (Html.BeginRouteForm("OwnerSaveBankAccount", new { }, FormMethod.Post, new { @class = "rc-modal-form" }))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <label>Ngân hàng bắt buộc</label>
+                                    <input class="form-control" type="text" value="@bankCfg.MaNganHang — @bankCfg.TenNganHang" disabled />
+                                    <label for="SoTaiKhoanNganHang">Số tài khoản</label>
+                                    <input id="SoTaiKhoanNganHang" name="SoTaiKhoan" class="form-control" maxlength="100" value="@(linkedAcc == null ? "" : linkedAcc.SoTaiKhoan)" placeholder="Nhập số tài khoản tại @bankCfg.MaNganHang" required />
+                                    <label for="TenChuTaiKhoanNganHang">Tên chủ tài khoản</label>
+                                    <input id="TenChuTaiKhoanNganHang" name="TenChuTaiKhoan" class="form-control" maxlength="200" value="@(linkedAcc == null ? "" : linkedAcc.TenChuTaiKhoan)" placeholder="NGUYEN VAN A" required />
+                                    <label for="ChiNhanhNganHang">Chi nhánh (không bắt buộc)</label>
+                                    <input id="ChiNhanhNganHang" name="ChiNhanh" class="form-control" maxlength="200" value="@(linkedAcc == null ? "" : linkedAcc.ChiNhanh)" />
+                                    <label for="WebhookLienKetId">Mã tài khoản liên kết Webhook/VA (không bắt buộc)</label>
+                                    <input id="WebhookLienKetId" name="WebhookLienKetId" class="form-control" maxlength="100" value="@(linkedAcc == null ? "" : linkedAcc.WebhookLienKetId)" placeholder="ID phụ hoặc sub-account nếu có" />
+                                    <div class="rc-modal-actions"><button class="btn rc-btn-primary" type="submit">Lưu tài khoản @bankCfg.MaNganHang</button></div>
+                                }
+                            </section>
+                        </div>
+
+                        <section class="rc-surface">
+                            <div class="rc-section-heading"><div><span class="rc-eyebrow">ĐỐI SOÁT</span><h2>Nhật ký Webhook / API gần đây</h2></div></div>
+                            @if (Model.CauHinhNganHang.NhatKyDoiSoat == null || Model.CauHinhNganHang.NhatKyDoiSoat.Count == 0)
+                            {
+                                <div class="rc-empty-state"><strong>Chưa có giao dịch đối soát</strong><span>Các giao dịch tự động khớp với hóa đơn phòng hoặc đơn mua gói của bạn sẽ hiển thị ở đây.</span></div>
+                            }
+                            else
+                            {
+                                <div class="rc-table-wrap">
+                                    <table class="rc-data-table">
+                                        <thead><tr><th>Thời gian</th><th>Mã GD ngân hàng</th><th>Loại / Mã tham chiếu</th><th>Số tiền</th><th>Trạng thái</th><th>Nội dung xử lý</th></tr></thead>
+                                        <tbody>
+                                            @foreach (var log in Model.CauHinhNganHang.NhatKyDoiSoat)
+                                            {
+                                                <tr>
+                                                    <td>@log.NgayNhan.ToString("dd/MM/yyyy HH:mm")<small>@log.NguonDuLieu</small></td>
+                                                    <td><strong>@log.MaGiaoDichNganHang</strong></td>
+                                                    <td>@log.LoaiThamChieu<small>@(log.MaThamChieu ?? "—")</small></td>
+                                                    <td>@log.SoTien.ToString("N0") ₫</td>
+                                                    <td><span class="rc-status-pill @(log.TrangThaiXuLy == "DaXuLy" ? "is-active" : log.TrangThaiXuLy == "TrungLap" ? "is-pending" : "is-inactive")">@log.TrangThaiXuLy</span></td>
+                                                    <td>@(log.ThongBaoXuLy ?? log.NoiDungChuyenKhoan)</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            }
+                        </section>
+                    }
                 </section>
                 <footer class="rc-footer">© @DateTime.Today.Year RoomCare <span>·</span> Chăm sóc nơi an cư</footer>
             </main>
@@ -703,6 +1025,26 @@
         </div></div>
     </div>
 
+    <div class="modal fade rc-modal" id="confirmInvoicePaymentModal" tabindex="-1" role="dialog" aria-labelledby="confirmInvoicePaymentTitle">
+        <div class="modal-dialog" role="document"><div class="modal-content">
+            <div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button><span class="rc-eyebrow">THANH TOÁN HÓA ĐƠN</span><h2 id="confirmInvoicePaymentTitle" class="modal-title">Xác nhận thu tiền thủ công</h2><p id="confirmInvoiceDesc">Ghi nhận tiền mặt hoặc chuyển khoản đã đối chiếu.</p></div>
+            <div class="modal-body">
+                @using (Html.BeginRouteForm("OwnerConfirmInvoicePayment", new { }, FormMethod.Post, new { @class = "rc-modal-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="ConfirmHoaDonId" name="HoaDonId" />
+                    <label for="ConfirmSoTien">Số tiền đã nhận (₫)</label>
+                    <input id="ConfirmSoTien" name="SoTien" class="form-control" type="number" min="1" step="1" required />
+                    <label for="ConfirmMaGiaoDich">Mã giao dịch ngân hàng (không bắt buộc)</label>
+                    <input id="ConfirmMaGiaoDich" name="MaGiaoDichNganHang" class="form-control" maxlength="200" placeholder="Bỏ trống nếu thu tiền mặt" />
+                    <label for="ConfirmGhiChu">Ghi chú</label>
+                    <input id="ConfirmGhiChu" name="GhiChu" class="form-control" maxlength="500" />
+                    <div class="rc-modal-actions"><button type="button" class="btn rc-btn-secondary" data-dismiss="modal">Hủy</button><button class="btn rc-btn-primary" type="submit">Xác nhận đã thu</button></div>
+                }
+            </div>
+        </div></div>
+    </div>
+
     <div class="modal fade rc-modal" id="contractDetailsModal" tabindex="-1" role="dialog" aria-labelledby="contractDetailsTitle">
         <div class="modal-dialog" role="document"><div class="modal-content">
             <div class="modal-header"><button type="button" class="close" data-dismiss="modal" aria-label="Đóng"><span aria-hidden="true">&times;</span></button><span class="rc-eyebrow">HỒ SƠ THUÊ PHÒNG</span><h2 id="contractDetailsTitle" class="modal-title">Chi tiết hợp đồng</h2></div>
@@ -802,6 +1144,15 @@
                 $("#detailContractPayment").text("Ngày " + button.data("payment") + " hàng tháng");
                 $("#detailContractMembers").text(button.data("members") || "Chưa có thành viên");
                 $("#detailContractTerms").text(button.data("terms"));
+            });
+
+            $("#confirmInvoicePaymentModal").on("show.bs.modal", function (event) {
+                var button = $(event.relatedTarget);
+                $("#ConfirmHoaDonId").val(button.data("invoice-id") || "");
+                $("#ConfirmSoTien").val(button.data("invoice-remaining") || "");
+                $("#confirmInvoiceDesc").text(button.data("invoice-code")
+                    ? "Xác nhận thanh toán cho hóa đơn " + button.data("invoice-code") + "."
+                    : "Ghi nhận tiền mặt hoặc chuyển khoản đã đối chiếu.");
             });
         })(jQuery);
     </script>

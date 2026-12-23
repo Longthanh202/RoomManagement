@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="RoomRentalManagementModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="RoomRentalManagementModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="BanGiaoThietBi">
           <Key>
             <PropertyRef Name="Id" />
@@ -28,6 +28,14 @@
           <Property Name="TuNgay" Type="date" Nullable="false" />
           <Property Name="DenNgay" Type="date" />
           <Property Name="TrangThai" Type="bit" Nullable="false" />
+        </EntityType>
+        <EntityType Name="CauHinhNhacHopDong">
+          <Key>
+            <PropertyRef Name="ChuTroId" />
+          </Key>
+          <Property Name="ChuTroId" Type="bigint" Nullable="false" />
+          <Property Name="IsEnabled" Type="bit" Nullable="false" />
+          <Property Name="UpdatedAt" Type="datetime2" Precision="7" Nullable="false" />
         </EntityType>
         <EntityType Name="CuDan">
           <Key>
@@ -678,6 +686,18 @@
             </Principal>
             <Dependent Role="BanGiaoThietBi">
               <PropertyRef Name="ThietBiPhongId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_CauHinhNhacHopDong_ChuTro">
+          <End Role="ChuTro" Type="Self.ChuTro" Multiplicity="1" />
+          <End Role="CauHinhNhacHopDong" Type="Self.CauHinhNhacHopDong" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="ChuTro">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CauHinhNhacHopDong">
+              <PropertyRef Name="ChuTroId" />
             </Dependent>
           </ReferentialConstraint>
         </Association>
@@ -1560,6 +1580,7 @@
         <EntityContainer Name="RoomRentalManagementModelStoreContainer">
           <EntitySet Name="BanGiaoThietBi" EntityType="Self.BanGiaoThietBi" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="BangGiaDichVu" EntityType="Self.BangGiaDichVu" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="CauHinhNhacHopDong" EntityType="Self.CauHinhNhacHopDong" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="CuDan" EntityType="Self.CuDan" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ChiPhiPhong" EntityType="Self.ChiPhiPhong" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="ChiPhiSuaChua" EntityType="Self.ChiPhiSuaChua" Schema="dbo" store:Type="Tables" />
@@ -1622,6 +1643,10 @@
           <AssociationSet Name="FK_BGTTB_ThietBi" Association="Self.FK_BGTTB_ThietBi">
             <End Role="ThietBiPhong" EntitySet="ThietBiPhong" />
             <End Role="BanGiaoThietBi" EntitySet="BanGiaoThietBi" />
+          </AssociationSet>
+          <AssociationSet Name="FK_CauHinhNhacHopDong_ChuTro" Association="Self.FK_CauHinhNhacHopDong_ChuTro">
+            <End Role="ChuTro" EntitySet="ChuTro" />
+            <End Role="CauHinhNhacHopDong" EntitySet="CauHinhNhacHopDong" />
           </AssociationSet>
           <AssociationSet Name="FK_CKHD_CuDan" Association="Self.FK_CKHD_CuDan">
             <End Role="CuDan" EntitySet="CuDan" />
@@ -1916,8 +1941,7 @@
             <End Role="YeuCauSuaChua" EntitySet="YeuCauSuaChua" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="RoomRentalManagementModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -2067,6 +2091,7 @@
           <Property Name="NgayTao" Type="DateTime" Nullable="false" Precision="7" />
           <NavigationProperty Name="KhuTro" Relationship="Self.FK_KhuTro_ChuTro" FromRole="ChuTro" ToRole="KhuTro" />
           <NavigationProperty Name="NhanVien" Relationship="Self.FK_NhanVien_ChuTro" FromRole="ChuTro" ToRole="NhanVien" />
+          <NavigationProperty Name="CauHinhNhacHopDong" Relationship="RoomRentalManagementModel.FK_CauHinhNhacHopDong_ChuTro" FromRole="ChuTro" ToRole="CauHinhNhacHopDong" />
         </EntityType>
         <EntityType Name="DangKyKhach">
           <Key>
@@ -3985,7 +4010,33 @@
             <End Role="Xe" EntitySet="Xe" />
             <End Role="XePhong" EntitySet="XePhong" />
           </AssociationSet>
+          <EntitySet Name="CauHinhNhacHopDong" EntityType="RoomRentalManagementModel.CauHinhNhacHopDong" />
+          <AssociationSet Name="FK_CauHinhNhacHopDong_ChuTro" Association="RoomRentalManagementModel.FK_CauHinhNhacHopDong_ChuTro">
+            <End Role="ChuTro" EntitySet="ChuTro" />
+            <End Role="CauHinhNhacHopDong" EntitySet="CauHinhNhacHopDong" />
+          </AssociationSet>
         </EntityContainer>
+        <EntityType Name="CauHinhNhacHopDong">
+          <Key>
+            <PropertyRef Name="ChuTroId" />
+          </Key>
+          <Property Name="ChuTroId" Type="Int64" Nullable="false" />
+          <Property Name="IsEnabled" Type="Boolean" Nullable="false" />
+          <Property Name="UpdatedAt" Type="DateTime" Nullable="false" Precision="7" />
+          <NavigationProperty Name="ChuTro" Relationship="RoomRentalManagementModel.FK_CauHinhNhacHopDong_ChuTro" FromRole="CauHinhNhacHopDong" ToRole="ChuTro" />
+        </EntityType>
+        <Association Name="FK_CauHinhNhacHopDong_ChuTro">
+          <End Type="RoomRentalManagementModel.ChuTro" Role="ChuTro" Multiplicity="1" />
+          <End Type="RoomRentalManagementModel.CauHinhNhacHopDong" Role="CauHinhNhacHopDong" Multiplicity="0..1" />
+          <ReferentialConstraint>
+            <Principal Role="ChuTro">
+              <PropertyRef Name="Id" />
+            </Principal>
+            <Dependent Role="CauHinhNhacHopDong">
+              <PropertyRef Name="ChuTroId" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -4666,6 +4717,15 @@
                 <ScalarProperty Name="TrangThai" ColumnName="TrangThai" />
                 <ScalarProperty Name="NgayTao" ColumnName="NgayTao" />
                 <ScalarProperty Name="NgayHoanThanh" ColumnName="NgayHoanThanh" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="CauHinhNhacHopDong">
+            <EntityTypeMapping TypeName="RoomRentalManagementModel.CauHinhNhacHopDong">
+              <MappingFragment StoreEntitySet="CauHinhNhacHopDong">
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="IsEnabled" ColumnName="IsEnabled" />
+                <ScalarProperty Name="ChuTroId" ColumnName="ChuTroId" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

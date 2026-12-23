@@ -5,25 +5,36 @@ using Web.Helpers;
 using Web.Models;
 using Web.Models.ViewModel;
 using Web.Repositories.OwnerRepository;
+using Web.Services.SubscriptionService;
 
 namespace Web.Services.OwnerService
 {
     public class OwnerService : IOwnerService
     {
         private readonly IOwnerRepository _repository;
+        private readonly ISubscriptionService _subscriptionService;
 
-        public OwnerService(IOwnerRepository repository)
+        public OwnerService(
+            IOwnerRepository repository,
+            ISubscriptionService subscriptionService)
         {
             _repository = repository;
+            _subscriptionService = subscriptionService;
         }
 
-        public OwnerDashboardViewModel GetDashboard(string username)
+        public OwnerDashboardViewModel GetDashboard(string username, string webhookUrl = null)
         {
             var owner = _repository.GetOwnerByUsername(username);
             var account = _repository.GetOwnerAccount(username);
-            return owner == null
-                ? null
-                : _repository.GetDashboard(owner.Id, account.Id, owner.HoTen);
+            if (owner == null || account == null)
+            {
+                return null;
+            }
+
+            var model = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen);
+            model.GoiSuDung = _subscriptionService.GetOwnerSubscriptionSummary(owner.Id, model.SoPhong);
+            model.CauHinhNganHang = _subscriptionService.GetOwnerBankSettings(owner.Id, account.Id, webhookUrl);
+            return model;
         }
 
         public bool IsOwnerActive(string username)
@@ -159,6 +170,17 @@ namespace Web.Services.OwnerService
             if (_repository.IsRoomCodeUsed(floor.Id, code))
             {
                 return "Mã phòng đã tồn tại trên tầng này.";
+            }
+
+            var account = _repository.GetOwnerAccount(username);
+            if (account != null)
+            {
+                var currentRooms = _repository.GetDashboard(owner.Id, account.Id, owner.HoTen).SoPhong;
+                string limitError;
+                if (!_subscriptionService.CanCreateRoom(owner.Id, currentRooms, out limitError))
+                {
+                    return limitError;
+                }
             }
 
             try

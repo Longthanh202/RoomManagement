@@ -131,6 +131,8 @@
         <AssociationConnector Association="RoomRentalManagementModel.FK_YCSC_ThietBi" ManuallyRouted="false" />
         <AssociationConnector Association="RoomRentalManagementModel.FK_VTQ_VaiTro" ManuallyRouted="false" />
         <AssociationConnector Association="RoomRentalManagementModel.FK_XP_Xe" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="RoomRentalManagementModel.CauHinhNhacHopDong" Width="1.5" PointX="3.75" PointY="19.5" />
+        <AssociationConnector Association="RoomRentalManagementModel.FK_CauHinhNhacHopDong_ChuTro" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

@@ -1,4 +1,4 @@
-﻿@using System.Linq
+@using System.Linq
 @model Web.Models.ViewModel.ResidentDashboardViewModel
 @{
     Layout = null;
@@ -201,12 +201,12 @@
                                 </article>
                             }
                         </div>
-                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản; hóa đơn chỉ được cập nhật sau khi chủ trọ xác nhận đã nhận tiền.</p>
+                        <p class="rc-form-hint">Mã QR tạo lệnh chuyển khoản tự động đối soát qua ngân hàng bắt buộc của hệ thống; trạng thái hóa đơn sẽ cập nhật ngay khi webhook/API xác nhận hoặc chủ trọ xác nhận thủ công.</p>
                         if (string.IsNullOrWhiteSpace(Model.PaymentQrBankCode) ||
                             string.IsNullOrWhiteSpace(Model.PaymentQrAccountNumber) ||
                             string.IsNullOrWhiteSpace(Model.PaymentQrAccountName))
                         {
-                            <p class="rc-form-hint">Chủ trọ chưa cấu hình thông tin VietQR.</p>
+                            <p class="rc-form-hint">Chủ trọ chưa liên kết tài khoản ngân hàng bắt buộc để tạo mã VietQR.</p>
                         }
                     }
                 </section>

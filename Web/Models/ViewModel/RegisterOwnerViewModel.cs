@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
@@ -108,6 +108,9 @@ namespace Web.Models.ViewModel
         public IList<NguoiNhanThongBao> ThongBao { get; set; }
         public int SoThongBaoChuaDoc { get; set; }
         public IList<ContractBillingViewModel> HopDongTinhTien { get; set; }
+        public IList<HoaDon> HoaDon { get; set; }
+        public OwnerSubscriptionSummaryViewModel GoiSuDung { get; set; }
+        public OwnerBankSettingsViewModel CauHinhNganHang { get; set; }
     }
 
     public class ContractBillingViewModel
